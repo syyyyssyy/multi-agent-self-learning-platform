@@ -149,7 +149,7 @@ def presentation_file(path: Path, soffice: Path | None):
     with path.open("rb") as source:
         if source.read(len(OLE_SIGNATURE)) != OLE_SIGNATURE:
             raise ValueError("The file is not a supported PowerPoint presentation.")
-    with TemporaryDirectory() as directory:
+    with TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         yield convert_file(
             path, Path(directory), "pptx:Impress Office Open XML", soffice
         )
@@ -157,7 +157,7 @@ def presentation_file(path: Path, soffice: Path | None):
 
 @contextmanager
 def rendered_pages(path: Path, count: int, soffice: Path | None):
-    with TemporaryDirectory() as directory:
+    with TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         pdf_path = convert_file(path, Path(directory), PDF_FILTER, soffice)
         with open_pdf(pdf_path) as pdf:
             if page_count(pdf) != count:
