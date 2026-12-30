@@ -111,11 +111,15 @@ def convert_file(
     executable = find_soffice(soffice)
     suffix = filter_name.split(":", 1)[0]
     target = target_dir / f"{source.stem}.{suffix}"
+    # Rendering needs no extensions. Avoid registering them on every fresh profile.
+    extensions = target_dir / "empty-extensions"
+    extensions.mkdir(exist_ok=True)
     try:
         result = subprocess.run(
             [
                 executable,
                 "-env:UserInstallation=" + (target_dir / "profile").resolve().as_uri(),
+                "-env:BUNDLED_EXTENSIONS=" + extensions.resolve().as_uri(),
                 "--headless",
                 "--convert-to",
                 filter_name,
