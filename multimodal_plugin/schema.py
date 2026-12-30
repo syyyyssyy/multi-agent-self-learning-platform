@@ -45,10 +45,16 @@ class SlideSegment(Segment):
     section: Literal["title", "body", "table", "notes"]
 
 
+class PdfTextSegment(Segment):
+    method: Literal["pdf_text"] = "pdf_text"
+    page: Page
+
+
 class ImageSegment(Segment):
     method: Literal["ocr", "visual"]
     image_path: ImagePath
     confidence: Confidence | None = None
+    model: NonEmpty | None = None
     review_status: ReviewStatus = "needs_review"
 
 
@@ -131,29 +137,42 @@ class VideoSource(Source):
         return self
 
 
-class SlidesSource(Source):
-    kind: Literal["ppt", "pptx"] = "pptx"
+class PagedSource(Source):
+    kind: Literal["ppt", "pptx", "pdf"]
     total_pages: Page
-    segments: tuple[
-        Annotated[SlideSegment | SlideImageSegment, Field(discriminator="method")], ...
-    ]
+    segments: tuple[SlideSegment | PdfTextSegment | SlideImageSegment, ...]
     images: tuple[SlideImageAsset, ...] = ()
 
     @model_validator(mode="after")
     def validate_pages(self):
         ensure_unique(self.segments)
         if any(item.page > self.total_pages for item in (*self.segments, *self.images)):
-            raise ValueError("slide evidence refers to a nonexistent page")
+            raise ValueError("page evidence refers to a nonexistent page")
         locations = {(image.image_path, image.page) for image in self.images}
         if any(
             isinstance(item, SlideImageSegment)
             and (item.image_path, item.page) not in locations
             for item in self.segments
         ):
-            raise ValueError("slide segment refers to a missing image on its page")
-        if self.schema_version == "1.1" and not self.segments:
-            raise ValueError("no citable slide content")
+            raise ValueError("page segment refers to a missing image on its page")
+        if (self.schema_version == "1.1" or self.kind == "pdf") and not self.segments:
+            raise ValueError("no citable page content")
         return self
+
+
+class SlidesSource(PagedSource):
+    kind: Literal["ppt", "pptx"] = "pptx"
+    segments: tuple[
+        Annotated[SlideSegment | SlideImageSegment, Field(discriminator="method")], ...
+    ]
+
+
+class PdfSource(PagedSource):
+    kind: Literal["pdf"] = "pdf"
+    segments: tuple[
+        Annotated[PdfTextSegment | SlideImageSegment, Field(discriminator="method")],
+        ...,
+    ]
 
 
 class StillImageSource(Source):
@@ -177,5 +196,6 @@ def ensure_unique(segments: Iterable[Segment]):
 
 
 CourseSource = Annotated[
-    VideoSource | SlidesSource | StillImageSource, Field(discriminator="kind")
+    VideoSource | SlidesSource | PdfSource | StillImageSource,
+    Field(discriminator="kind"),
 ]

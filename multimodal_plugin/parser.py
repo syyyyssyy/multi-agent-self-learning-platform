@@ -6,6 +6,8 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
+from .pdf import extract_page_text, open_pdf, page_count, render_page
+
 from .schema import (
     FrameAsset,
     FrameSegment,
@@ -13,6 +15,8 @@ from .schema import (
     ImageAsset,
     ImageSegment,
     ParseIssue,
+    PdfSource,
+    PdfTextSegment,
     SlideImageAsset,
     SlideImageSegment,
     SlidesSource,
@@ -24,7 +28,6 @@ from .slides import (
     page_text,
     picture_shapes,
     presentation_file,
-    render_page,
     rendered_pages,
 )
 from .video import sample_frames, transcribe
@@ -73,9 +76,9 @@ class MultimodalParser:
         source_id = identifier.validate_python(source_id)
         path = Path(path)
         suffix = path.suffix.lower()
-        if suffix not in (".mp4", ".ppt", ".pptx", *IMAGE_FORMATS):
+        if suffix not in (".mp4", ".ppt", ".pptx", ".pdf", *IMAGE_FORMATS):
             raise ValueError(
-                "Supported formats are MP4, PPT, PPTX, PNG, JPEG, WebP, BMP and TIFF."
+                "Supported formats are MP4, PPT, PPTX, PDF, PNG, JPEG, WebP, BMP and TIFF."
             )
         if not path.is_file():
             raise FileNotFoundError(path)
@@ -96,6 +99,8 @@ class MultimodalParser:
         )
         if suffix in (".ppt", ".pptx"):
             result = self._parse_slides(path, fields, vision)
+        elif suffix == ".pdf":
+            result = self._parse_pdf(path, fields, vision)
         elif suffix == ".mp4":
             result = self._parse_video(path, fields, vision)
         else:
@@ -181,6 +186,59 @@ class MultimodalParser:
             issues=issues,
         )
 
+    def _parse_pdf(self, path, fields, vision):
+        issues = vision.issues if vision is not None else []
+        segments = []
+        images = []
+        with open_pdf(path) as document:
+            count = page_count(document)
+            for page in range(1, count + 1):
+                page_text_segments = []
+                try:
+                    text = extract_page_text(document, page)
+                except RuntimeError:
+                    issues.append(ParseIssue(code="pdf_text_failed", page=page))
+                else:
+                    if text:
+                        page_text_segments.append(
+                            PdfTextSegment(
+                                segment_id=f"p{page:04d}-text", page=page, text=text
+                            )
+                        )
+                if vision is not None:
+                    try:
+                        png = render_page(document, page)
+                    except RuntimeError:
+                        issues.append(ParseIssue(code="pdf_render_failed", page=page))
+                    else:
+                        recognized, assets = self._slide_images(
+                            vision, fields, page, (), png, page_text_segments
+                        )
+                        page_text_segments.extend(recognized)
+                        images.extend(assets)
+                if not page_text_segments:
+                    issues.append(
+                        ParseIssue(
+                            code="pdf_no_text"
+                            if vision is not None
+                            else "pdf_no_native_text",
+                            page=page,
+                        )
+                    )
+                segments.extend(page_text_segments)
+        if not segments:
+            raise NoEvidenceError(
+                "No citable PDF content. Enable visual processing for scanned PDFs.",
+                issues,
+            )
+        return PdfSource(
+            **fields,
+            total_pages=count,
+            segments=segments,
+            images=images,
+            issues=issues,
+        )
+
     @staticmethod
     def _slide_images(vision, fields, page, pictures, page_png, native):
         assets = []
@@ -201,7 +259,7 @@ class MultimodalParser:
         native_lines = {
             "".join(line.split())
             for item in native
-            if item.section != "notes"
+            if getattr(item, "section", None) != "notes"
             for line in item.text.splitlines()
         }
         for index, (scope, png) in enumerate(samples, 1):

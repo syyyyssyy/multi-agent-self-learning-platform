@@ -158,39 +158,71 @@ def transcribe(path: Path, model: str) -> tuple[float, tuple[SpeechSegment, ...]
         )
 
 
+def nearest_frame(media, stream, target, origin, duration, deadline):
+    media.seek(math.floor(target * 1_000_000), backward=True)
+    nearest = None
+    for frame in media.decode(stream):
+        if monotonic() >= deadline:
+            raise RuntimeError("Video frame extraction timed out.")
+        if frame.time is None or not 0 <= frame.time - origin <= duration:
+            continue
+        if nearest is None or abs(frame.time - target) < abs(nearest.time - target):
+            nearest = frame
+        if frame.time >= target:
+            break
+    return nearest
+
+
 def sample_frames(path: Path, count: int):
-    """Seek around evenly spaced targets and use real frame presentation times."""
+    """Select one frame per time window, preferring a visible scene change."""
     from .vision import png_bytes
 
     with open_video(path) as (media, duration, origin):
         stream = media.streams.video[0]
+        width_s = duration / count
         seen = set()
+        previous_signature = None
         for index in range(count):
             deadline = monotonic() + 10
-            target = origin + duration * (index + 0.5) / count
-            media.seek(math.floor(target * 1_000_000), backward=True)
-            nearest = None
-            for frame in media.decode(stream):
-                if monotonic() >= deadline:
-                    raise RuntimeError("Video frame extraction timed out.")
-                if frame.time is None or not 0 <= frame.time - origin <= duration:
+            candidates = []
+            best_change = 0.04
+            changed_frame = None
+            for fraction in (0.17, 0.5, 0.83):
+                target = origin + width_s * (index + fraction)
+                frame = nearest_frame(media, stream, target, origin, duration, deadline)
+                if frame is None:
                     continue
-                if nearest is None or abs(frame.time - target) < abs(
-                    nearest.time - target
-                ):
-                    nearest = frame
-                if frame.time >= target:
-                    break
-            if nearest is None:
+                candidates.append((abs(fraction - 0.5), frame))
+                signature = (
+                    frame.reformat(width=48, height=27, format="rgb24")
+                    .to_image()
+                    .tobytes()
+                )
+                if previous_signature is not None:
+                    change = sum(
+                        abs(current - previous) >= 30
+                        for current, previous in zip(
+                            signature, previous_signature, strict=True
+                        )
+                    ) / len(signature)
+                    if change > best_change:
+                        best_change, changed_frame = change, frame
+                previous_signature = signature
+            if not candidates:
                 continue
-            at_s = round(nearest.time - origin, 3)
+            selected = (
+                changed_frame
+                if changed_frame is not None
+                else min(candidates, key=lambda candidate: candidate[0])[1]
+            )
+            at_s = min(round(selected.time - origin, 3), duration)
             if at_s in seen:
                 continue
             seen.add(at_s)
-            scale = min(1, 1920 / max(nearest.width, nearest.height))
-            image = nearest.reformat(
-                width=max(1, round(nearest.width * scale)),
-                height=max(1, round(nearest.height * scale)),
+            scale = min(1, 1920 / max(selected.width, selected.height))
+            image = selected.reformat(
+                width=max(1, round(selected.width * scale)),
+                height=max(1, round(selected.height * scale)),
                 format="rgb24",
             ).to_image()
-            yield duration, min(at_s, duration), png_bytes(image)
+            yield duration, at_s, png_bytes(image)

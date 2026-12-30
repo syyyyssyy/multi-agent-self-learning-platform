@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>多模态解析台</title>
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>智眸学伴<span class="brand-divider"></span><span class="brand-sub">多模态插件</span></div>
+      <span class="local"><i></i>本地运行</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <h1>多模态解析台</h1>
+      <p>上传课件、图片或视频，查看可回查的课程证据。</p>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel uploader" aria-labelledby="upload-title">
+          <h2 id="upload-title">课程素材</h2>
+          <input id="file" class="visually-hidden" type="file" accept=".ppt,.pptx,.pdf,.mp4,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff">
+          <button id="drop" class="drop" type="button">
+            <span class="upload-icon" aria-hidden="true"></span>
+            <strong id="file-name">拖放文件到这里</strong>
+            <span id="file-hint">或点击选择文件</span>
+          </button>
+          <p class="formats">PPT · PPTX · PDF · MP4 · 常见图片 · 最大 100 MB</p>
+          <label id="slides-option" class="option" hidden><input id="render" type="checkbox"> 生成整页预览<span>需要 LibreOffice</span></label>
+          <label id="video-option" class="option" hidden>视频抽帧数<input id="frames" type="number" inputmode="numeric" min="1" max="24" value="6"></label>
+          <label id="semantic-option" class="option" hidden><input id="semantic" type="checkbox" checked> 生成视觉描述<span id="semantic-provider">本地模型</span></label>
+          <button id="parse" class="button primary" disabled>开始解析 <span aria-hidden="true">→</span></button>
+          <button id="sample" class="button sample" type="button">运行示例课件</button>
+        </section>
+
+        <section class="panel preview" aria-labelledby="preview-title">
+          <h2 id="preview-title">来源预览</h2>
+          <p id="preview-empty" class="muted">解析后可查看对应图片，或从视频时间戳跳转。</p>
+          <video id="video" controls preload="metadata" hidden></video>
+          <img id="preview-image" alt="" hidden>
+          <p id="preview-caption" class="muted" hidden></p>
+          <label id="preview-page-control" class="option" hidden>预览页<select id="preview-page"></select></label>
+        </section>
+      </aside>
+
+      <section class="panel evidence" aria-labelledby="evidence-title">
+        <div class="evidence-head">
+          <div><h2 id="evidence-title">解析结果</h2><p id="source-meta" class="muted" hidden></p></div>
+          <button id="download" class="button outline" hidden>导出 JSON</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+          <details id="issues" class="issues" hidden>
+            <summary id="issue-count"></summary>
+            <ul id="issue-list"></ul>
+          </details>
+        <div id="empty" class="empty">
+          <div class="empty-symbol" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3 id="empty-title">等待解析</h3>
+          <p id="empty-text">添加素材开始，或运行示例了解输出。</p>
+        </div>
+        <div id="results" hidden>
+          <div id="filters" class="filters" role="group" aria-label="按提取方式筛选"></div>
+          <div id="segments" class="segments"></div>
+          <button id="more" class="button outline more" hidden>显示更多片段</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

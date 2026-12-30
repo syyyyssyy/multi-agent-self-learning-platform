@@ -52,7 +52,7 @@ def test_mixed_and_image_only_pages(raster_deck, tmp_path, monkeypatch):
     def describe(png, context):
         calls.append(context)
         assert png.startswith(b"\x89PNG\r\n\x1a\n")
-        return Recognition(text="Two blocks are connected by an arrow.")
+        return Recognition(text="Two blocks are connected by an arrow.", model="test-model")
 
     assets = tmp_path / "assets"
     result = MultimodalParser(asset_dir=assets, visual_analyzer=describe).parse(
@@ -74,6 +74,7 @@ def test_mixed_and_image_only_pages(raster_deck, tmp_path, monkeypatch):
     assert result["issues"] == [{"code": "slide_no_text", "page": 3}]
     assert result["segments"][1]["confidence"] == 0.87
     assert "confidence" not in result["segments"][2]
+    assert result["segments"][2]["model"] == "test-model"
     for image in result["images"]:
         data = (assets / image["image_path"]).read_bytes()
         assert image["image_path"] == f"images/{sha256(data).hexdigest()}.png"
@@ -260,3 +261,29 @@ def test_rendered_page_assets_use_pdf_page_order(raster_deck, tmp_path, monkeypa
     ).parse(path=raster_deck, **IDS)
     assert fallback["issues"][0] == {"code": "slide_render_failed"}
     assert [item["scope"] for item in fallback["images"]] == ["embedded", "embedded"]
+
+
+def test_video_prioritizes_visible_scene_change(tmp_path):
+    av = pytest.importorskip("av")
+    Image = pytest.importorskip("PIL.Image")
+    from io import BytesIO
+    from multimodal_plugin.video import sample_frames
+
+    path = tmp_path / "change.mp4"
+    with av.open(str(path), "w") as video:
+        stream = video.add_stream("mpeg4", rate=12)
+        stream.width, stream.height = 128, 72
+        stream.pix_fmt = "yuv420p"
+        for index in range(24):
+            color = "navy" if index < 15 else "orange"
+            frame = av.VideoFrame.from_image(Image.new("RGB", (128, 72), color))
+            for packet in stream.encode(frame):
+                video.mux(packet)
+        for packet in stream.encode():
+            video.mux(packet)
+
+    [(duration, at_s, png)] = list(sample_frames(path, 1))
+    assert 1.25 <= at_s < duration == 2
+    with Image.open(BytesIO(png)) as frame:
+        red, green, blue = frame.getpixel((64, 36))
+    assert red > green > blue

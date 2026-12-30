@@ -48,7 +48,7 @@ def prepare_course_evidence(
             record.update(
                 source_id=source.source_id,
                 review_status="native"
-                if segment.method == "slide_text"
+                if segment.method in {"slide_text", "pdf_text"}
                 else "needs_review",
                 reviews=[],
             )

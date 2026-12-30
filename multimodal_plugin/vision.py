@@ -20,6 +20,7 @@ OCR_LOCK = Lock()
 class Recognition(Contract):
     text: NonEmpty
     confidence: Confidence | None = None
+    model: NonEmpty | None = None
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,14 @@ class ImageContext:
 
 
 VisionAnalyzer = Callable[[bytes, ImageContext], Recognition | None]
+
+
+class VisualAnalysisError(RuntimeError):
+    """A machine-readable provider failure to include in the parse result."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
 
 
 @lru_cache(maxsize=1)
@@ -125,6 +134,8 @@ class VisualEvidence:
                     raise TypeError(
                         "Expected Recognition or None from the visual analyzer."
                     )
+            except VisualAnalysisError as exc:
+                self.issues.append(ParseIssue(code=exc.code, **location))
             except Exception:
                 self.issues.append(ParseIssue(code="visual_failed", **location))
             else:

@@ -94,7 +94,7 @@ def test_identifiers_and_format(tmp_path):
             path=tmp_path / "any.mp4", course_id="demo", source_id="../bad"
         )
     with pytest.raises(ValueError, match="Supported formats"):
-        MultimodalParser().parse(path=Path("bad.pdf"), **IDS)
+        MultimodalParser().parse(path=Path("bad.docx"), **IDS)
 
 
 def test_contract_rejects_invalid_evidence():

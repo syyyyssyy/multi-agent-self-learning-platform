@@ -1,12 +1,14 @@
 """Extract native slide text, embedded picture shapes, and optional page previews."""
 
 from contextlib import contextmanager
+from os import getenv
 from pathlib import Path
 from shutil import which
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import is_zipfile
 
+from .pdf import open_pdf, page_count
 from .schema import SlideSegment
 
 OLE_SIGNATURE = bytes.fromhex("d0cf11e0a1b11ae1")
@@ -93,6 +95,11 @@ def find_soffice(configured: Path | None) -> str:
     command = which("soffice.com") or which("soffice") or which("libreoffice")
     if command is not None:
         return command
+    for root in (getenv("ProgramFiles"), getenv("ProgramFiles(x86)")):
+        if root:
+            candidate = Path(root) / "LibreOffice" / "program" / "soffice.com"
+            if candidate.is_file():
+                return str(candidate)
     raise RuntimeError(
         "Install LibreOffice and supply --soffice, or export the material as .pptx."
     )
@@ -150,31 +157,9 @@ def presentation_file(path: Path, soffice: Path | None):
 
 @contextmanager
 def rendered_pages(path: Path, count: int, soffice: Path | None):
-    try:
-        import pypdfium2
-    except ImportError as exc:
-        raise RuntimeError("Install the [vision] extra to render slide pages.") from exc
     with TemporaryDirectory() as directory:
         pdf_path = convert_file(path, Path(directory), PDF_FILTER, soffice)
-        pdf = pypdfium2.PdfDocument(pdf_path)
-        try:
-            if len(pdf) != count:
+        with open_pdf(pdf_path) as pdf:
+            if page_count(pdf) != count:
                 raise ValueError("Rendered page count differs from the slide count.")
             yield pdf
-        finally:
-            pdf.close()
-
-
-def render_page(pdf, page: int) -> bytes:
-    from .vision import png_bytes
-
-    pdf_page = pdf[page - 1]
-    try:
-        width, height = pdf_page.get_size()
-        bitmap = pdf_page.render(scale=1600 / max(width, height))
-        try:
-            return png_bytes(bitmap.to_pil())
-        finally:
-            bitmap.close()
-    finally:
-        pdf_page.close()
