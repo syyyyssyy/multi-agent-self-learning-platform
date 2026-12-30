@@ -10,13 +10,34 @@ from .parser import MultimodalParser
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Parse a local teaching MP4 or PPTX into evidence JSON."
+        description="Parse a local teaching video, presentation or image into evidence JSON."
     )
     parser.add_argument("path", type=Path)
     parser.add_argument("--course-id", required=True)
     parser.add_argument("--source-id", required=True)
     parser.add_argument(
         "--model", default="base", help="Faster-Whisper model name or local directory"
+    )
+    parser.add_argument(
+        "--vision",
+        action="store_true",
+        help="Run local OCR and save referenced images.",
+    )
+    parser.add_argument(
+        "--frame-count",
+        type=int,
+        default=6,
+        help="Number of video sample targets (1–24).",
+    )
+    parser.add_argument(
+        "--soffice",
+        type=Path,
+        help="LibreOffice executable for legacy PPT or page rendering.",
+    )
+    parser.add_argument(
+        "--render-slides",
+        action="store_true",
+        help="Use whole-page previews for OCR (requires --vision and LibreOffice).",
     )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -26,7 +47,18 @@ def main():
             or args.out.suffix.lower() != ".json"
         ):
             raise ValueError("Choose a separate .json output file.")
-        result = MultimodalParser(args.model).parse(
+        if args.out.exists():
+            raise FileExistsError("Choose a new JSON output file.")
+        asset_dir = (
+            args.out.with_name(args.out.stem + ".assets") if args.vision else None
+        )
+        result = MultimodalParser(
+            args.model,
+            asset_dir=asset_dir,
+            soffice=args.soffice,
+            render_slides=args.render_slides,
+            frame_count=args.frame_count,
+        ).parse(
             course_id=args.course_id,
             source_id=args.source_id,
             path=args.path,

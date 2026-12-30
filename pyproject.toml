@@ -13,6 +13,7 @@ dependencies = ["pydantic>=2.10,<3"]
 [project.optional-dependencies]
 video = ["av==15.1.0", "faster-whisper==1.2.1"]
 slides = ["python-pptx>=1.0.2,<2"]
+vision = ["rapidocr-onnxruntime>=1.4.4,<2", "Pillow>=10,<14", "pypdfium2>=4.30,<6"]
 test = ["pytest>=8,<10"]
 
 [project.scripts]
@@ -20,3 +21,6 @@ course-parse = "multimodal_plugin.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["multimodal_plugin*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

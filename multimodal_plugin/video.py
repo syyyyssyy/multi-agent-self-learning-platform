@@ -1,5 +1,6 @@
 """Decode a local MP4 in process and run timed Chinese ASR."""
 
+from contextlib import contextmanager
 from functools import lru_cache
 import math
 from pathlib import Path
@@ -32,7 +33,8 @@ def write_pcm(audio, frame, origin, limit):
     )
 
 
-def extract_audio(path: Path, wav_path: Path) -> float:
+@contextmanager
+def open_video(path: Path):
     try:
         import av
     except ImportError as exc:
@@ -43,12 +45,21 @@ def extract_audio(path: Path, wav_path: Path) -> float:
         path.open("rb") as source,
         av.open(source, format="mov", options=options) as media,
     ):
-        if not media.streams.video or not media.streams.audio:
-            raise ValueError("The MP4 needs both a video stream and an audio stream.")
+        if not media.streams.video:
+            raise ValueError("The MP4 needs a video stream.")
         if not media.duration or not 0 < media.duration <= 3 * 3600 * av.time_base:
             raise ValueError("The MP4 must have a known duration of at most 3 hours.")
         duration = media.duration / av.time_base
         origin = (media.start_time or 0) / av.time_base
+        yield media, duration, origin
+
+
+def extract_audio(path: Path, wav_path: Path) -> float:
+    with open_video(path) as (media, duration, origin):
+        import av
+
+        if not media.streams.audio:
+            raise ValueError("The MP4 has no audio stream.")
         limit = round(duration * SAMPLE_RATE)
         resampler = av.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
         deadline = monotonic() + 600
@@ -75,17 +86,20 @@ def load_model(model: str):
     return WhisperModel(model, device="cpu", compute_type="int8")
 
 
-def speech_chunks(segments):
+def speech_chunks(segments, *, with_confidence=False):
     for segment in segments:
         if not segment.words:
-            yield segment.start, segment.end, segment.text
+            row = (segment.start, segment.end, segment.text)
+            yield (*row, None) if with_confidence else row
             continue
         start = segment.words[0].start
         text = ""
+        probabilities = []
         for index, word in enumerate(segment.words):
             if not text:
                 start = word.start
             text += word.word
+            probabilities.append(getattr(word, "probability", None))
             sentence_end = text.endswith(("。", "！", "？", "，", ",", "?", "!"))
             if (
                 index == len(segment.words) - 1
@@ -94,8 +108,17 @@ def speech_chunks(segments):
                 or sentence_end
                 and len(text) >= 7
             ):
-                yield start, word.end, text
+                row = (start, word.end, text)
+                confidence = (
+                    min(probabilities)
+                    if all(
+                        value is not None and 0 <= value <= 1 for value in probabilities
+                    )
+                    else None
+                )
+                yield (*row, confidence) if with_confidence else row
                 text = ""
+                probabilities.clear()
 
 
 def transcribe(path: Path, model: str) -> tuple[float, tuple[SpeechSegment, ...]]:
@@ -111,18 +134,63 @@ def transcribe(path: Path, model: str) -> tuple[float, tuple[SpeechSegment, ...]
             condition_on_previous_text=False,
         )
         rows = []
-        for start, end, text in speech_chunks(segments):
+        for start, end, text, confidence in speech_chunks(
+            segments, with_confidence=True
+        ):
             if math.isfinite(start) and math.isfinite(end):
                 start = max(0.0, round(float(start), 3))
                 end = min(duration, round(float(end), 3))
                 if start < end and text.strip():
-                    rows.append((start, end, text))
+                    rows.append((start, end, text, confidence))
         if not rows:
             raise ValueError("No speech was recognized from the audio.")
         rows.sort(key=lambda row: row[0])
         return duration, tuple(
             SpeechSegment(
-                segment_id=f"s{index:05d}", start_s=start, end_s=end, text=text
+                segment_id=f"s{index:05d}",
+                start_s=start,
+                end_s=end,
+                text=text,
+                confidence=confidence,
+                review_status="needs_review",
             )
-            for index, (start, end, text) in enumerate(rows, 1)
+            for index, (start, end, text, confidence) in enumerate(rows, 1)
         )
+
+
+def sample_frames(path: Path, count: int):
+    """Seek around evenly spaced targets and use real frame presentation times."""
+    from .vision import png_bytes
+
+    with open_video(path) as (media, duration, origin):
+        stream = media.streams.video[0]
+        seen = set()
+        for index in range(count):
+            deadline = monotonic() + 10
+            target = origin + duration * (index + 0.5) / count
+            media.seek(math.floor(target * 1_000_000), backward=True)
+            nearest = None
+            for frame in media.decode(stream):
+                if monotonic() >= deadline:
+                    raise RuntimeError("Video frame extraction timed out.")
+                if frame.time is None or not 0 <= frame.time - origin <= duration:
+                    continue
+                if nearest is None or abs(frame.time - target) < abs(
+                    nearest.time - target
+                ):
+                    nearest = frame
+                if frame.time >= target:
+                    break
+            if nearest is None:
+                continue
+            at_s = round(nearest.time - origin, 3)
+            if at_s in seen:
+                continue
+            seen.add(at_s)
+            scale = min(1, 1920 / max(nearest.width, nearest.height))
+            image = nearest.reformat(
+                width=max(1, round(nearest.width * scale)),
+                height=max(1, round(nearest.height * scale)),
+                format="rgb24",
+            ).to_image()
+            yield duration, min(at_s, duration), png_bytes(image)

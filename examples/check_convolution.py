@@ -7,8 +7,7 @@ import re
 
 from pydantic import TypeAdapter
 
-from multimodal_plugin import CourseSource
-from multimodal_plugin.schema import SpeechSegment
+from multimodal_plugin import CourseSource, prepare_course_evidence
 
 SOURCE = TypeAdapter(CourseSource)
 DIGITS = "零一二三四五六七八九"
@@ -30,30 +29,31 @@ def number(text):
     return int("".join(str(DIGITS.index(c)) for c in text))
 
 
-def locate_claims(sources):
+def locate_claims(records):
     claims = []
-    for source in sources:
-        for segment in source.segments:
-            for match in DIMENSIONS.finditer(segment.text):
-                try:
-                    size = [number(match[1]), number(match[2])]
-                except ValueError:
-                    continue
-                location = (
-                    {"start_s": segment.start_s, "end_s": segment.end_s}
-                    if isinstance(segment, SpeechSegment)
-                    else {"page": segment.page}
-                )
-                claims.append(
-                    {
-                        "source_id": source.source_id,
-                        "segment_id": segment.segment_id,
-                        "method": segment.method,
-                        "quote": match[0],
-                        "size": size,
-                        **location,
-                    }
-                )
+    for segment in records:
+        text = segment.get("reviewed_text", segment["text"])
+        for match in DIMENSIONS.finditer(text):
+            try:
+                size = [number(match[1]), number(match[2])]
+            except ValueError:
+                continue
+            location = {
+                key: segment[key]
+                for key in ("start_s", "end_s", "page", "image_path")
+                if key in segment
+            }
+            claims.append(
+                {
+                    "source_id": segment["source_id"],
+                    "segment_id": segment["segment_id"],
+                    "method": segment["method"],
+                    "review_status": segment["review_status"],
+                    "quote": match[0],
+                    "size": size,
+                    **location,
+                }
+            )
     return claims
 
 
@@ -78,10 +78,10 @@ def calculate(input_size, kernel, stride, padding):
     }
 
 
-def audit(video, slides, *, input_size, kernel, stride, padding):
+def audit(video, slides, *, input_size, kernel, stride, padding, reviews=()):
     if (
         video.kind != "video"
-        or slides.kind != "pptx"
+        or slides.kind not in {"ppt", "pptx"}
         or video.course_id != slides.course_id
     ):
         raise ValueError(
@@ -90,9 +90,17 @@ def audit(video, slides, *, input_size, kernel, stride, padding):
     if video.source_id == slides.source_id:
         raise ValueError("The inputs need distinct source IDs.")
 
-    claims = locate_claims((video, slides))
+    payloads = [
+        source.model_dump(mode="json") for source in (video, slides) if source.segments
+    ]
+    handoff = prepare_course_evidence(payloads, reviews=reviews)
+    claims = locate_claims(handoff["usable_evidence"] + handoff["pending_review"])
     calculator = calculate(input_size, kernel, stride, padding)
-    speech = {tuple(c["size"]) for c in claims if c["method"] == "asr"}
+    speech = {
+        tuple(c["size"])
+        for c in claims
+        if c["method"] == "asr" and c["review_status"] == "reviewed"
+    }
     deck = {tuple(c["size"]) for c in claims if c["method"] == "slide_text"}
     if len(speech) != 1 or len(deck) != 1:
         status = "needs_review"
@@ -121,7 +129,9 @@ def audit(video, slides, *, input_size, kernel, stride, padding):
                 "supported_by": [
                     {key: claim[key] for key in ("source_id", "segment_id")}
                     for claim in claims
-                    if status != "needs_review" and claim["matches_calculation"]
+                    if status != "needs_review"
+                    and claim["matches_calculation"]
+                    and claim["review_status"] != "needs_review"
                 ],
             },
         ],
@@ -134,6 +144,9 @@ def main():
     parser.add_argument("slides", type=Path)
     for key in ("input-size", "kernel", "stride", "padding"):
         parser.add_argument("--" + key, type=int, required=True)
+    parser.add_argument(
+        "--reviews", type=Path, help="JSON list of manual evidence reviews"
+    )
     args = parser.parse_args()
     try:
         report = audit(
@@ -143,6 +156,7 @@ def main():
             kernel=args.kernel,
             stride=args.stride,
             padding=args.padding,
+            reviews=json.loads(args.reviews.read_bytes()) if args.reviews else (),
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
