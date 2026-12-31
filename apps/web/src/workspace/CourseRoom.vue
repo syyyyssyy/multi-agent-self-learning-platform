@@ -46,6 +46,7 @@ const chosen = ref(null),
   process = ref(false),
   focus = ref(false),
   message = ref(""),
+  clarifyReply = ref(""),
   answers = ref({}),
   hints = ref({}),
   minutes = ref(null);
@@ -56,6 +57,26 @@ const current = computed(
       .filter((i) => !["ANSWER", "TASK"].includes(i.kind))
       .at(-1),
 );
+const pendingClarify = computed(() => {
+  const list = items.value;
+  let at = -1;
+  for (let i = 0; i < list.length; i++) if (list[i].kind === "CLARIFY") at = i;
+  if (at < 0) return null;
+  return list
+    .slice(at + 1)
+    .some((i) => i.role === "STUDENT" && ["REQUEST", "ANSWER"].includes(i.kind))
+    ? null
+    : list[at];
+});
+const readabilityReview = computed(() => {
+  const cur = current.value;
+  if (!cur || cur.kind !== "CONCEPT") return null;
+  return (
+    items.value
+      .filter((i) => i.kind === "REVIEW" && (i.refs || []).includes(cur.key))
+      .at(-1) || null
+  );
+});
 const path = computed(() => tasks(c.value)),
   history = computed(() => rounds(c.value));
 const index = ref(Math.max(0, history.value.length - 1));
@@ -164,6 +185,12 @@ async function send(exercise) {
     } else if (message.value.trim() === text) message.value = "";
     role.value = "";
   }
+}
+async function sendClarify() {
+  const text = clarifyReply.value.trim();
+  if (!text || props.busy || (select("SOURCE").length && !ready.value)) return;
+  const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value });
+  if (ok) clarifyReply.value = "";
 }
 watch(
   () => history.value.length,
@@ -411,6 +438,9 @@ const actionName = (key) =>
             {{ items.includes(current) ? "" : " · 历史版本" }}</small
           >
           <h1>{{ current.title }}</h1>
+          <p v-if="readabilityReview" class="readability-note">
+            可读性复核 · {{ readabilityReview.content }}
+          </p>
           <strong v-if="current.location">{{ position(current) }}</strong>
           <Art
             v-if="c.id === 'cloud' && current.kind === 'LESSON'"
@@ -421,7 +451,7 @@ const actionName = (key) =>
             :item="current" :course="c" :active="items.includes(current)" @reviewed="reviewed" />
           <div
             v-else
-            class="copy"
+            :class="['copy', current.kind === 'CONCEPT' ? 'concept-copy' : '']"
             v-html="renderSimpleMarkdown(current.content)"
           />
           <div v-if="sources.length" class="chips">
@@ -529,6 +559,27 @@ const actionName = (key) =>
             <p>{{ i.content }}</p>
           </div>
         </template>
+        <article v-if="pendingClarify && !c.sample" class="clarify-card">
+          <span class="clarify-tag">需要你补充</span>
+          <h3>{{ pendingClarify.title }}</h3>
+          <div
+            class="clarify-body"
+            v-html="renderSimpleMarkdown(pendingClarify.content)"
+          />
+          <textarea
+            v-model="clarifyReply"
+            rows="2"
+            placeholder="写下缺失的条件、材料或你的想法…"
+            aria-label="补充信息"
+          />
+          <button
+            class="primary"
+            :disabled="!!busy || !clarifyReply.trim()"
+            @click="sendClarify"
+          >
+            提交补充 <Ico name="send" />
+          </button>
+        </article>
         <p v-if="busy && c.running && !process" role="status">{{ busy }}…</p>
       </div>
       <div class="compose">

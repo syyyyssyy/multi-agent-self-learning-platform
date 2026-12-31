@@ -83,7 +83,14 @@ def load_model(model: str):
         from faster_whisper import WhisperModel
     except ImportError as exc:
         raise RuntimeError("Install the [video] extra to transcribe audio.") from exc
-    return WhisperModel(model, device="cpu", compute_type="int8")
+    # A named model that is already in the Hugging Face cache can be opened
+    # without a network metadata lookup.  The lookup was taking ~20s per
+    # subprocess; local-first keeps the first parse fast while still allowing
+    # a fresh machine to download the model.
+    try:
+        return WhisperModel(model, device="cpu", compute_type="int8", local_files_only=True)
+    except Exception:
+        return WhisperModel(model, device="cpu", compute_type="int8")
 
 
 def speech_chunks(segments, *, with_confidence=False):

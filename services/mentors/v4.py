@@ -20,6 +20,16 @@ class Discussion(Team):
         self.allow = self.allow and not re.search(
             r"(?:不要|不需要|不想|不用|禁止|别|无需|不再)(?:再|新|做|安排|生成|布置|出){0,5}(?:题|练习|测验|测试|小测|习题|实操)",
             self.request["content"])
+        if self.fixed and not self.single:
+            # Fixed polling: every role in the experiment's predeclared order,
+            # with no routing, skipping, handoff, revision or early reply.
+            self.queue = (
+                ["diagnostician","tutor","planner","audit","report","assessor","reply"]
+                if self.answer else
+                ["guide","clarity","planner","audit","tutor","assessor","reply"]
+            )
+            if not self.allow:
+                self.queue = [stage for stage in self.queue if stage != "assessor"]
 
     def context(self, stage):
         ctx = super().context(stage)
@@ -60,12 +70,19 @@ class Discussion(Team):
             ctx["task_minutes"] = {k:self.items[k]["minutes"] for k in material if self.items[k]["kind"]=="TASK"}
         if stage=="route" and self.ids("PLAN"):
             ctx["current_plan"] = self.items[self.ids("PLAN")[-1]].get("minutes")
+        if stage=="clarity":
+            ctx["concepts_to_review"] = [
+                {"id":k,"title":self.items[k]["title"],"content":self.items[k]["content"],
+                 "quote":self.items[k].get("quote","")}
+                for k in self.ids("CONCEPT") if k.startswith("N")
+            ]
+            ctx["material"] = {}
         return ctx
 
     async def generate(self, prompt, ctx):
         check(self.calls_used < 12, "已达本轮调用上限")
         self.calls_used += 1
-        if self.stage not in ("reply","diagnostician","review","audit","report") and not self.single:
+        if self.stage not in ("reply","diagnostician","review","audit","report","clarity") and not self.single:
             prompt += PUBLIC
         if self.stage == "route":
             prompt += "当学生要求多位导师讨论时，选择需要交付不同成果的角色。已有知识点可用时不重复提取。actions 按依赖和优先级排序。"
@@ -80,6 +97,60 @@ class Discussion(Team):
         prompt += "公开发言用中文角色名和知识点名称，不使用英文角色名或数字编号。reason限40字。"
         return await self.generate_json(prompt, ctx)
 
+    def _advance(self, stage, obj):
+        """Pick the next pending role when the queue is empty (v4 handoff)."""
+        if self.fixed:
+            return
+        if not self.queue and not self.single and stage!="reply" and (stage!="route" or self.pending):
+            suggested = obj.get("handoff")
+            if self.pending:
+                required = "guide" in self.pending and not self.ids("CONCEPT")
+                choice = "guide" if required else suggested if suggested in self.pending else self.pending[0]
+                self.pending.remove(choice)
+                self.queue.append(choice)
+            else:
+                self.queue.append("reply")
+
+    def _apply_clarity(self, role, obj):
+        """Review readability without fixing a template; revise concepts in place before delivery."""
+        verdict = obj.get("verdict")
+        check(verdict in ("pass","revise"), "可读性结论必须是 pass 或 revise")
+        reason = string(obj, "reason")
+        content = string(obj, "content")
+        rows = obj.get("concepts")
+        new_ids = [k for k in self.ids("CONCEPT") if k.startswith("N")]
+        check(new_ids, "没有可复核的知识点")
+        updates = []
+        if verdict == "revise":
+            check(isinstance(rows, list) and rows, "revise 需给出 concepts 改写")
+            for row in rows:
+                check(isinstance(row, dict), "改写条目格式错误")
+                kid = row.get("id")
+                check(kid in new_ids, "改写条目编号无效")
+                title = string(row, "title")
+                body = string(row, "content")
+                check(len(title) <= 256 and len(body) <= 20000, "改写内容过长")
+                check(not any(kid == old for old, _, _ in updates), "重复改写条目")
+                updates.append((kid, title, body))
+        else:
+            check(rows is None or isinstance(rows, list), "concepts 格式错误")
+        for kid, title, body in updates:
+            self.items[kid]["title"] = title
+            self.items[kid]["content"] = body
+        if updates:
+            titles = "\n".join(self.items[k]["title"] for k in self.ids("CONCEPT"))
+            for k in self.ids("INDEX"):
+                if k.startswith("N"):
+                    self.items[k]["content"] = titles
+        review = content
+        if updates:
+            review += " 已改写：" + "、".join(self.items[kid]["title"] for kid, _, _ in updates)
+        self.emit("REVIEW", role, "可读性检查", review[:2000], new_ids)
+        self.current = dict(id=len(self.dialog)+1, role=role, message=content[:400],
+                            respond_to=len(self.dialog) or None)
+        self._advance("clarity", obj)
+        return reason
+
     def public(self,text):
         def label(match):
             key=match.group()
@@ -91,6 +162,8 @@ class Discussion(Team):
 
     def apply(self, stage, role, obj):
         check(isinstance(obj, dict), "需要一个对象")
+        if stage == "clarity":
+            return self._apply_clarity(role, obj)
         if stage == "route":
             actions = obj.get("actions")
             check(isinstance(actions,list) and all(isinstance(a,str) for a in actions),"actions 格式不正确")
@@ -104,26 +177,20 @@ class Discussion(Team):
                 for field in ("title","content"):
                     row[field]=self.public(string(row,field))
         reason = super().apply(stage,role,obj)
-        if stage=="route" and self.queue:
+        if stage=="route" and self.queue and not self.fixed:
             # Follow the proposed priorities, except for missing prerequisites.
             self.pending = list(dict.fromkeys(obj["actions"]))
             if not self.ids("CONCEPT") and self.ids("SOURCE"):
                 self.pending = ["guide"] + [a for a in self.pending if a!="guide"]
             self.queue.clear()
-        elif stage=="diagnostician" and self.verdict=="difficulty" and not self.single:
+        elif stage=="diagnostician" and self.verdict=="difficulty" and not self.single and not self.fixed:
             self.pending = [a for a in self.queue if a!="reply"]
             self.queue.clear()
+        if stage == "guide" and not self.single and not self.fixed:
+            self.queue.insert(0, "clarity")
 
         # Mandatory verification and revision preempt ordinary handoffs.
-        if not self.queue and not self.single and stage!="reply" and (stage!="route" or self.pending):
-            suggested = obj.get("handoff")
-            if self.pending:
-                required = "guide" in self.pending and not self.ids("CONCEPT")
-                choice = "guide" if required else suggested if suggested in self.pending else self.pending[0]
-                self.pending.remove(choice)
-                self.queue.append(choice)
-            else:
-                self.queue.append("reply")
+        self._advance(stage, obj)
         if stage in ("audit","review","report","reply","diagnostician") or (stage=="route" and not self.queue):
             text = string(obj,"content")
         else:
