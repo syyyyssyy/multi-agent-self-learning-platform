@@ -7,6 +7,7 @@ import uvicorn
 from fastapi import FastAPI, Header, HTTPException
 from v3 import Team
 from v4 import Discussion
+from model import generation
 
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 serial=asyncio.Lock()
@@ -55,7 +56,11 @@ async def discuss(payload:dict, x_workspace_token:str=Header(default="")):
         async with serial:
             if state["stop"]:
                 raise HTTPException(409,"已停止")
-            return await Discussion(payload,publish=publish).run()
+            token = generation.set(payload.pop("generation", None))
+            try:
+                return await Discussion(payload,publish=publish).run()
+            finally:
+                generation.reset(token)
     except HTTPException:
         raise
     except Exception as exc:

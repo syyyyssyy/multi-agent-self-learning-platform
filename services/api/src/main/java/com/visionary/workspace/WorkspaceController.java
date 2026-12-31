@@ -44,8 +44,11 @@ public class WorkspaceController {
     @PostMapping("/submissions")
     public Entry submit(@PathVariable long session,@RequestBody Submission input) {
         boolean answer=input.exercise()!=null;
+        boolean supplement=input.clarification()!=null;
+        WorkspaceService.require(!(answer && supplement),"补充信息与答题请分开提交");
         Item item=new Item(input.key(),answer?Kind.ANSWER:Kind.REQUEST,Role.STUDENT,
-                answer?"学生作答":"学习请求",input.text(),answer?List.of(input.exercise()):List.of(),
+                answer?"学生作答":supplement?"补充信息":"学习请求",input.text(),
+                answer?List.of(input.exercise()):supplement?List.of(input.clarification()):List.of(),
                 input.replaces(),null,null,input.hinted(),null);
         return service.publish(user(),session,item,null);
     }

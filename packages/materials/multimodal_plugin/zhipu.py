@@ -24,15 +24,23 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class GLMFlashAnalyzer:
-    def __init__(self):
-        self._api_key = getenv("ZHIPUAI_API_KEY", "").strip()
+    def __init__(self, api_key=None, *, provider="zhipu"):
+        if provider not in ("zhipu", "qwen"):
+            raise ValueError("Unknown visual provider")
+        self._qwen = provider == "qwen"
+        self._model = "qwen-vl-plus" if self._qwen else MODEL
+        self._endpoint = ("https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+                          if self._qwen else ENDPOINT)
+        if api_key is None and not self._qwen:
+            api_key = getenv("ZHIPUAI_API_KEY", "")
+        self._api_key = (api_key or "").strip()
         if not self._api_key:
             raise ValueError("请先在本地设置 ZHIPUAI_API_KEY 环境变量。")
         self._opener = build_opener(NoRedirect())
 
     def __call__(self, png: bytes, context: ImageContext) -> Recognition | None:
         body = {
-            "model": MODEL,
+            "model": self._model,
             "messages": [
                 {
                     "role": "user",
@@ -48,8 +56,12 @@ class GLMFlashAnalyzer:
             "thinking": {"type": "disabled"},
             "max_tokens": 512,
         }
+        if self._qwen:
+            del body["thinking"]
+            image = body["messages"][0]["content"][0]["image_url"]
+            image["url"] = "data:image/png;base64," + image["url"]
         request = Request(
-            ENDPOINT,
+            self._endpoint,
             data=json.dumps(body).encode("utf-8"),
             headers={
                 "Authorization": f"Bearer {self._api_key}",
@@ -69,7 +81,7 @@ class GLMFlashAnalyzer:
                 raise VisualAnalysisError("visual_failed") from None
         text = data["choices"][0]["message"].get("content")
         return (
-            Recognition(text=text, model=MODEL)
+            Recognition(text=text, model=self._model)
             if isinstance(text, str) and text.strip()
             else None
         )

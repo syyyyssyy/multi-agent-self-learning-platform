@@ -19,8 +19,9 @@ import static com.visionary.workspace.WorkspaceService.*;
 /** Never hold the session lock during model calls. Re-check the snapshot at commit. */
 @Service
 public class WorkspaceTurns {
-    public record Options(String role,Integer minutes,Boolean allowTest,Boolean baseline) {
-        public Options(String role,Integer minutes,Boolean allowTest) { this(role,minutes,allowTest,false); }
+    public record Options(String role,Integer minutes,Boolean allowTest,String provider,String apiKey,Boolean baseline) {
+        public Options(String role,Integer minutes,Boolean allowTest) { this(role,minutes,allowTest,null,null,false); }
+        @Override public String toString() { return "Options[redacted]"; }
     }
     public record Result(String runId,String status,List<Entry> entries) {}
     private final WorkspaceService workspace;
@@ -76,6 +77,11 @@ public class WorkspaceTurns {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"此事件已经处理，请读取工作台");
         var body=json.createObjectNode().put("event",event).put("role",options.role())
                 .put("minutes",options.minutes()).put("allowTest",!Boolean.FALSE.equals(options.allowTest()));
+        if(options.provider()!=null && !options.provider().equals("default")) {
+            require(Set.of("ecnu-plus","ecnu-max","qwen-plus","glm-4-flash").contains(options.provider()),"生成模型不支持");
+            require(options.apiKey()!=null && options.apiKey().matches("[!-~]{1,512}"),"请检查生成 API Key");
+            body.putObject("generation").put("provider",options.provider()).put("key",options.apiKey());
+        }
         if (Boolean.TRUE.equals(options.baseline())) body.put("baseline",true);
         var items=body.putArray("items");
         boolean anySource=false,usable=false;
@@ -165,7 +171,8 @@ public class WorkspaceTurns {
                 refs.add(key);
             }
             require(planned==minutes && (options.minutes()==null || minutes<=options.minutes()),"计划时长不合规");
-            var audit=json.createObjectNode().put("status",status);
+            var audit=json.createObjectNode().put("status",status)
+                    .put("baseline",options.role()==null && Boolean.TRUE.equals(options.baseline()));
             var calls=audit.putArray("calls");
             for (var call:result.path("calls")) {
                 var clean=calls.addObject();

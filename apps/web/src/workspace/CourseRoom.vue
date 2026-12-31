@@ -44,32 +44,29 @@ const chosen = ref(null),
   article = ref(),
   feed = ref(),
   process = ref(false),
-  focus = ref(false),
+  chatOpen = ref(!!role.value),
+  composer = ref(),
+  launcher = ref(),
   message = ref(""),
-  clarifyReply = ref(""),
+  clarifyReply = ref({}),
   answers = ref({}),
   hints = ref({}),
   minutes = ref(null);
 const current = computed(
   () =>
     chosen.value ||
+    (tab.value === "原课" && (select("SOURCE").find(pending) || select("SOURCE")[0])) ||
     select(...tabs[tab.value])
       .filter((i) => !["ANSWER", "TASK"].includes(i.kind))
-      .at(-1),
+      .at(-1) ||
+    (tab.value === "AI 讲义" && (select("CONCEPT")[0] || select("SOURCE")[0])) || null,
 );
 const pendingClarify = computed(() => {
-  const list = items.value;
-  let at = -1;
-  for (let i = 0; i < list.length; i++) if (list[i].kind === "CLARIFY") at = i;
-  if (at < 0) return null;
-  return list
-    .slice(at + 1)
-    .some((i) => i.role === "STUDENT" && ["REQUEST", "ANSWER"].includes(i.kind))
-    ? null
-    : list[at];
+  const answered = new Set(select("REQUEST").flatMap(i => i.refs || []));
+  return select("CLARIFY").findLast(i => !answered.has(i.key));
 });
 const readabilityReview = computed(() => {
-  const cur = current.value;
+  const cur = explanation.value;
   if (!cur || cur.kind !== "CONCEPT") return null;
   return (
     items.value
@@ -91,7 +88,7 @@ const chat = computed(() =>
   c.value.items.filter((i) => ["REPLY", "REQUEST", "ANSWER"].includes(i.kind)),
 );
 const refs = (i) => (i?.refs || []).map(lookup).filter(Boolean);
-const sources = computed(() => {
+function traceSources(root) {
   const seen = new Set(),
     out = [];
   function visit(i) {
@@ -100,9 +97,40 @@ const sources = computed(() => {
     if (i.kind === "SOURCE") out.push(i);
     else refs(i).forEach(visit);
   }
-  if (current.value?.kind !== "SOURCE") visit(current.value);
+  visit(root);
   return out;
+}
+const sources = computed(() => traceSources(current.value));
+const originals = computed(() => select("SOURCE"));
+const selectedSource = computed(() => sources.value[0] || originals.value.find(pending) || originals.value[0]);
+const sourceIndex = computed(() => originals.value.findIndex(i => i.key === selectedSource.value?.key));
+const related = computed(() => {
+  const key = selectedSource.value?.key;
+  if (!key || current.value?.kind !== "SOURCE") return [];
+  return select("LESSON","CONCEPT").filter(i => traceSources(i).some(x => x.key === key));
 });
+const explanation = computed(() => current.value?.kind === "SOURCE"
+  ? related.value.findLast(i => i.kind === "LESSON") || related.value.at(-1)
+  : current.value);
+const sourcePane = ref();
+watch(() => selectedSource.value?.key, () => sourcePane.value?.scrollTo(0,0));
+function consult(group = process.value) {
+  process.value = group;
+  chatOpen.value = true;
+  nextTick(() => {
+    const target = pendingClarify.value && feed.value?.querySelector(".clarify-card textarea");
+    (target || composer.value)?.focus();
+  });
+}
+function dismissChat() {
+  chatOpen.value = false;
+  nextTick(() => launcher.value?.focus());
+}
+function explainSource() {
+  const i = selectedSource.value;
+  if (!i || pending(i) || !items.value.includes(i)) return;
+  quick("请结合「" + i.title + "」" + position(i) + "讲解这一段：" + i.content.slice(0, 300));
+}
 function show(i) {
   if (!i) return;
   if (props.page !== "room") return emit("go", "room", c.value, i);
@@ -157,7 +185,7 @@ function quick(text) {
   message.value = text;
   role.value = "tutor";
   process.value = false;
-  focus.value = false;
+  consult(false);
   nextTick(() => feed.value?.scrollIntoView({ block: "nearest" }));
 }
 async function send(exercise) {
@@ -187,10 +215,12 @@ async function send(exercise) {
   }
 }
 async function sendClarify() {
-  const text = clarifyReply.value.trim();
+  const key = pendingClarify.value?.key;
+  const text = (clarifyReply.value[key] || "").trim();
   if (!text || props.busy || (select("SOURCE").length && !ready.value)) return;
-  const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value });
-  if (ok) clarifyReply.value = "";
+  if (!pendingClarify.value) return;
+  const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value, clarification: pendingClarify.value.key });
+  if (ok) delete clarifyReply.value[key];
 }
 watch(
   () => history.value.length,
@@ -223,6 +253,7 @@ watch(
   [
     () => chat.value.length,
     process,
+    chatOpen,
     () => c.value.running?.messages?.length,
     () => history.value.length,
   ],
@@ -243,12 +274,14 @@ const clock = computed(() =>
     .map((n) => String(n).padStart(2, "0"))
     .join(":"),
 );
-const stage = { route: "调度", audit: "核查", reply: "回复" };
+const stage = { clarity: "可读性复核", route: "调度", audit: "核查", reply: "回复" };
 const wide = ref(false);
+function followDiscussion(i) { show(i); if (window.innerWidth < 1170) dismissChat(); }
 const actionName = (key) =>
   ({
     route: "学伴调度",
     audit: "导学核查",
+    clarity: "可读性复核",
     review: "讲解复核",
     report: "学习报告",
     reply: "学伴汇总",
@@ -269,7 +302,7 @@ const actionName = (key) =>
             @click="index = j"
           >
             第 {{ j + 1 }} 轮</button
-          ><span>{{ tokens.toLocaleString() }} tokens</span>
+          ><span>{{ history[index]?.baseline ? "固定轮询对照 · " : "" }}{{ tokens.toLocaleString() }} tokens</span>
         </div>
         <p v-if="trigger">本轮输入 · {{ trigger }}</p>
         <div class="flow">
@@ -360,36 +393,11 @@ const actionName = (key) =>
       <p v-if="!select('SOURCE').length">该课程尚未导入资料。</p></template
     >
   </div>
-  <div v-else class="room" :class="{ focus, wide: wide && process }">
-    <aside class="directory">
-      <h3>课程资料</h3>
-      <button v-for="i in select('SOURCE')" @click="show(i)">
-        <Ico name="file" /><span
-          >{{ i.title }}<small>{{ position(i) }}</small></span
-        >
-      </button>
-      <h3>知识目录</h3>
-      <button
-        v-for="(i, j) in select('CONCEPT')"
-        :class="{ sel: current === i }"
-        @click="show(i)"
-      >
-        <b>{{ j + 1 }}</b
-        >{{ i.title }}
-      </button>
-      <h3>学习计划</h3>
-      <label v-for="i in path"
-        ><input
-          type="checkbox"
-          :checked="done[i.key]"
-          @change="emit('toggle', i.key)"
-        /><button @click="show(i)">
-          {{ i.title }}<small>{{ i.minutes }}′</small>
-        </button></label
-      >
-    </aside>
+  <div v-else class="room paired" :class="{ chatting: chatOpen, expanded: wide && process }"
+    @keydown.esc="chatOpen && dismissChat()">
     <section class="study">
       <div class="reader-head">
+        <h3>对照学习</h3>
         <button
           @click="
             running = !running;
@@ -398,8 +406,8 @@ const actionName = (key) =>
         >
           <Ico name="time" :size="17" />{{ clock }}
           {{ running ? "暂停" : "开始" }}</button
-        ><button class="outline" @click="focus = !focus">
-          <Ico name="target" :size="17" />{{ focus ? "退出专注" : "专注模式" }}
+        ><button class="outline" @click="consult(true)">
+          <Ico name="team" :size="17" />导师群聊
         </button>
       </div>
       <div class="tabs">
@@ -411,12 +419,36 @@ const actionName = (key) =>
           {{ t }}
         </button>
       </div>
-      <article ref="article" class="reader">
-        <p v-if="tab === '原课' && c.initial">
+      <div class="split-reading">
+        <article ref="sourcePane" class="reader original">
+          <div class="panel-title">我的资料 <small v-if="sourceIndex >= 0">{{ sourceIndex + 1 }} / {{ originals.length }}</small></div>
+          <template v-if="selectedSource">
+            <div class="source-controls">
+              <button aria-label="上一片段" :disabled="sourceIndex <= 0" @click="show(originals[sourceIndex-1])">‹</button>
+              <select aria-label="选择原课片段" :value="selectedSource.key" @change="show(lookup($event.target.value))">
+                <option v-for="(i,j) in originals" :key="i.key" :value="i.key">
+                  {{ j+1 }} · {{ pending(i) ? '待核对 · ' : '' }}{{ position(i) }} · {{ i.title }}
+                </option>
+              </select>
+              <button aria-label="下一片段" :disabled="sourceIndex < 0 || sourceIndex >= originals.length-1" @click="show(originals[sourceIndex+1])">›</button>
+            </div>
+            <strong>{{ position(selectedSource) }}</strong>
+            <small v-if="!items.includes(selectedSource)"> · 历史版本</small>
+            <small v-else-if="!sources.length"> · 自由浏览，当前内容未关联出处</small>
+            <SourceEvidence :item="selectedSource" :course="c" :active="items.includes(selectedSource)" @reviewed="reviewed" />
+            <button v-if="!pending(selectedSource) && items.includes(selectedSource)" class="outline" @click="explainSource">
+              {{ c.sample ? "新建课程并讲解" : "请导师讲解这段" }}
+            </button>
+          </template>
+          <p v-else>课程暂无原始资料。</p>
+        </article>
+      <article ref="article" class="reader interpretation">
+        <div class="panel-title">{{ current?.kind === 'SOURCE' ? '对应讲解' : (kinds[current?.kind] || tab) }}</div>
+        <p v-if="c.initial && !c.sample">
           {{ c.initial.text }}
           <button class="primary" :disabled="busy || !ready" @click="generate">用已确认资料开始学习</button>
         </p>
-        <div v-if="tabs[tab] && select(...tabs[tab]).length > 1" class="chips">
+        <div v-if="tab !== '原课' && tabs[tab] && select(...tabs[tab]).length > 1" class="chips">
           <button
             v-for="i in select(...tabs[tab])"
             :class="{ sel: i === current }"
@@ -425,7 +457,21 @@ const actionName = (key) =>
             {{ pending(i) ? "待核对" : kinds[i.kind] }} {{ select(...tabs[tab]).indexOf(i) + 1 }}
           </button>
         </div>
-        <template v-if="current">
+        <div v-if="tab === '学习路径'" class="path-list">
+          <label v-for="i in path" :key="i.key"><input type="checkbox" :checked="done[i.key]" @change="emit('toggle', i.key)" />
+            <button @click="show(i)">{{ i.title }} · {{ i.minutes }} 分钟</button>
+          </label>
+        </div>
+        <template v-if="current?.kind === 'SOURCE'">
+          <template v-if="explanation">
+            <h1>{{ explanation.title }}</h1>
+            <p v-if="readabilityReview" class="readability-note">可读性复核 · {{ readabilityReview.content }}</p>
+            <div class="copy" :class="{ 'concept-copy': explanation.kind === 'CONCEPT' }" v-html="renderSimpleMarkdown(explanation.content)" />
+            <button class="result" v-for="i in related.filter(x => x.key !== explanation.key)" :key="i.key" @click="show(i)">{{ i.title }}</button>
+          </template>
+          <p v-else>{{ pending(current) ? "对照原始材料核对识别结果，确认后才能用于讲解。" : "这段资料暂无对应讲解。可请导师结合本段举例说明。" }}</p>
+        </template>
+        <template v-else-if="current">
           <small
             >{{
               current.role === "PLUGIN"
@@ -447,15 +493,11 @@ const actionName = (key) =>
             name="diagram"
             class="diagram"
           />
-          <SourceEvidence v-if="current.kind === 'SOURCE'" :key="current.key"
-            :item="current" :course="c" :active="items.includes(current)" @reviewed="reviewed" />
-          <div
-            v-else
-            :class="['copy', current.kind === 'CONCEPT' ? 'concept-copy' : '']"
+          <div :class="['copy', { 'concept-copy': current.kind === 'CONCEPT' }]"
             v-html="renderSimpleMarkdown(current.content)"
           />
           <div v-if="sources.length" class="chips">
-            原课出处<button v-for="i in sources" @click="show(i)">
+            原课出处<button v-for="i in sources" :class="{sel:i === selectedSource}" @click="show(i)">
               <Ico name="link" :size="15" />{{ position(i) }} · {{ i.title }}
             </button>
           </div>
@@ -497,7 +539,12 @@ const actionName = (key) =>
           {{ busy || "暂时没有这类成果。可以在学伴对话中提出学习需求。" }}
         </p>
       </article>
+      </div>
       <footer>
+        <button ref="launcher" class="consult" :aria-expanded="chatOpen" aria-controls="course-chat" @click="consult()">
+          <Ico name="team" :size="18" /><span>{{ pendingClarify && !c.sample ? "导师需要你补充信息，点击查看" : message || (process ? "咨询导师团，讨论下一步怎么学…" : "咨询学伴，问问这部分怎么理解…") }}</span>
+          <Ico name="send" :size="17" />
+        </button>
         <button
           class="outline"
           @click="
@@ -505,13 +552,13 @@ const actionName = (key) =>
           "
         >
           {{ c.sample ? "新建并追问" : "没听懂" }}</button
-        ><button class="outline" @click="open('学习路径')">学习计划</button
         ><button class="primary" @click="open('练习')">
           开始挑战<Ico name="arrow" />
         </button>
       </footer>
     </section>
-    <aside class="chat">
+    <button v-if="chatOpen" class="chat-shade" aria-label="返回课程" @click="dismissChat"></button>
+    <aside v-show="chatOpen" id="course-chat" class="chat" aria-label="学伴和导师群聊">
       <h3>
         <Ico name="team" />AI 导师团<button
           v-if="process"
@@ -520,6 +567,7 @@ const actionName = (key) =>
         >
           {{ wide ? "收起" : "展开群聊" }}
         </button>
+        <button class="close-drawer" aria-label="收起对话侧栏" @click="dismissChat"><Ico name="close" /></button>
       </h3>
       <div class="faces">
         <button
@@ -544,7 +592,7 @@ const actionName = (key) =>
           v-if="process"
           :course="c"
           :history="history"
-          @show="show"
+          @show="followDiscussion"
           @lab="emit('go', 'lab', c)"
         />
         <template v-else>
@@ -556,7 +604,7 @@ const actionName = (key) =>
             <strong>{{
               i.role === "STUDENT" ? (c.sample ? "示例学生" : "我") : "智能学伴"
             }}</strong>
-            <p>{{ i.content }}</p>
+            <div class="copy" v-html="renderSimpleMarkdown(i.content)" />
           </div>
         </template>
         <article v-if="pendingClarify && !c.sample" class="clarify-card">
@@ -567,14 +615,14 @@ const actionName = (key) =>
             v-html="renderSimpleMarkdown(pendingClarify.content)"
           />
           <textarea
-            v-model="clarifyReply"
+            v-model="clarifyReply[pendingClarify.key]"
             rows="2"
             placeholder="写下缺失的条件、材料或你的想法…"
             aria-label="补充信息"
           />
           <button
             class="primary"
-            :disabled="!!busy || !clarifyReply.trim()"
+            :disabled="!!busy || !clarifyReply[pendingClarify.key]?.trim()"
             @click="sendClarify"
           >
             提交补充 <Ico name="send" />
@@ -620,13 +668,13 @@ const actionName = (key) =>
         <button
           v-else-if="role === 'diagnostician'"
           class="outline"
-          @click="open('练习')"
+          @click="open('练习'); dismissChat()"
         >
           在练习中作答后诊断
         </button>
         <form v-else @submit.prevent="send()">
           <textarea
-            v-model="message"
+            ref="composer" v-model="message"
             rows="2"
             @keydown.enter.exact="
               !$event.isComposing && ($event.preventDefault(), send())

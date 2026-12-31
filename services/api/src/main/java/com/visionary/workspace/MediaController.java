@@ -21,6 +21,7 @@ import static com.visionary.workspace.WorkspaceService.require;
 @RestController
 @RequestMapping("/api/materials")
 public class MediaController {
+    private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(MediaController.class);
     private final ObjectMapper json;
     private final Path module, root;
     private final String python;
@@ -42,13 +43,20 @@ public class MediaController {
     }
 
     @PostMapping("/parse")
-    public ObjectNode parse(@RequestParam("file") MultipartFile file) throws IOException, InterruptedException {
+    public ObjectNode parse(@RequestParam("file") MultipartFile file,
+            @RequestParam(defaultValue="local") String provider,
+            @RequestParam(defaultValue="") String visionKey,
+            @RequestParam(defaultValue="false") boolean fullPdf) throws IOException, InterruptedException {
         Path dir=userDir();
+        require(Set.of("local","zhipu","qwen").contains(provider),"视觉模型不支持");
+        if(!provider.equals("local")) require(visionKey.matches("[!-~]{1,512}"),"请检查视觉 API Key");
+        long started=System.nanoTime();
         String name=Objects.toString(file.getOriginalFilename(),"");
         String ext=name.substring(name.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
         require(!file.isEmpty() && name.length()<=200 && Set.of("ppt","pptx","pdf","mp4",
             "jpg","jpeg","png","webp","bmp","tif","tiff").contains(ext),"文件为空或格式不支持");
         if(!capacity.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"解析器忙，请稍后重试");
+        log.info("parse start type={} bytes={} vision={} fullPdf={}",ext,file.getSize(),provider,fullPdf);
         try {
             Files.createDirectories(dir);
             Path job=Files.createTempDirectory(dir,"job-");
@@ -56,11 +64,15 @@ public class MediaController {
             try {
                 file.transferTo(input);
                 ProcessBuilder pb=new ProcessBuilder(python,"-B","-m","multimodal_plugin.workspace",
-                        input.toString(),dir.toString(),result.toString()).directory(module.toFile());
+                        input.toString(),dir.toString(),result.toString(),"--config-stdin").directory(module.toFile());
                 pb.environment().keySet().removeIf(k->k.matches("(?i).*(PASSWORD|TOKEN|SECRET|API_KEY).*"));
                 pb.redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.INHERIT);
                 Process task=pb.start();
                 try {
+                    try(var stream=task.getOutputStream()) {
+                        json.writeValue(stream,Map.of("provider",provider,"fullPdf",fullPdf,
+                                "key",provider.equals("local")?"":visionKey));
+                    }
                     if(!task.waitFor(9,TimeUnit.MINUTES)) throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT,"解析超时，请缩短视频");
                     require(task.exitValue()==0 && Files.isRegularFile(result),"未能解析材料，请检查格式、识别依赖和模型目录");
                 } finally {
@@ -70,13 +82,17 @@ public class MediaController {
                 String hash=payload.path("content_sha256").asText();
                 require(hash.matches("[0-9a-f]{64}"),"缺少材料摘要");
                 if(ext.equals("mp4")) Files.move(input,dir.resolve(hash+".mp4"),StandardCopyOption.REPLACE_EXISTING);
+                log.info("parse result segments={} issues={}",payload.path("segments").size(),payload.path("issues").size());
                 return payload.put("filename",name);
             } finally {
                 Files.deleteIfExists(input);
                 Files.deleteIfExists(result);
                 Files.deleteIfExists(job);
             }
-        } finally { capacity.release(); }
+        } finally {
+            log.info("parse end type={} elapsedMs={}",ext,(System.nanoTime()-started)/1_000_000);
+            capacity.release();
+        }
     }
 
     @GetMapping("/assets/{asset}")

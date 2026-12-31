@@ -59,6 +59,7 @@ class MultimodalParser:
         soffice: Path | None = None,
         render_slides: bool = False,
         frame_count: int = 6,
+        pdf_fast: bool = False,
     ):
         if not 1 <= frame_count <= 24:
             raise ValueError("frame_count must be between 1 and 24.")
@@ -70,6 +71,7 @@ class MultimodalParser:
         self.soffice = Path(soffice) if soffice is not None else None
         self.render_slides = render_slides
         self.frame_count = frame_count
+        self.pdf_fast = pdf_fast
 
     def parse(self, *, course_id: str, source_id: str, path: Path) -> dict:
         course_id = identifier.validate_python(course_id)
@@ -190,9 +192,13 @@ class MultimodalParser:
         issues = vision.issues if vision is not None else []
         segments = []
         images = []
+        from time import perf_counter
+        import logging
+        log = logging.getLogger("materials.pdf")
         with open_pdf(path) as document:
             count = page_count(document)
             for page in range(1, count + 1):
+                started = perf_counter()
                 page_text_segments = []
                 try:
                     text = extract_page_text(document, page)
@@ -205,7 +211,10 @@ class MultimodalParser:
                                 segment_id=f"p{page:04d}-text", page=page, text=text
                             )
                         )
-                if vision is not None:
+                extracted = perf_counter()
+                native_chars = sum(len("".join(row.text.split())) for row in page_text_segments)
+                inspect_image = vision is not None and not (self.pdf_fast and native_chars >= 40)
+                if inspect_image:
                     try:
                         png = render_page(document, page)
                     except RuntimeError:
@@ -216,6 +225,9 @@ class MultimodalParser:
                         )
                         page_text_segments.extend(recognized)
                         images.extend(assets)
+                log.info("pdf page=%d/%d chars=%d visual=%s text_ms=%d image_ms=%d",
+                         page, count, native_chars, inspect_image, (extracted-started)*1000,
+                         (perf_counter()-extracted)*1000)
                 if not page_text_segments:
                     issues.append(
                         ParseIssue(

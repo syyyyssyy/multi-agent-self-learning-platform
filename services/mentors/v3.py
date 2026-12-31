@@ -106,6 +106,12 @@ class Team:
                for k in keys}
         ctx=dict(material=valid,minutes=self.minutes,allow_test=self.allow,verdict=self.verdict,
                  selected_concept=self.focus,request=self.request["content"])
+        if self.request["kind"] == "REQUEST" and self.request.get("refs"):
+            linked = set(self.request["refs"])
+            card = next((i for i in self.items.values()
+                         if i["key"] in linked and i["kind"] == "CLARIFY"), None)
+            if card:
+                ctx["clarification"] = {"question": card["content"], "answer": self.request["content"]}
         if self.answer and stage!="diagnostician":
             ctx["request"]="按诊断安排补学或推进；若证据不足请辨别，若重学则换情境验证"
         if stage=="diagnostician":

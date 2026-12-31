@@ -16,6 +16,7 @@ import {
 import Art from "./Art.vue";
 import Ico from "./Ico.vue";
 import Cover from "./Cover.vue";
+import ModelSettings from "./ModelSettings.vue";
 import CourseRoom from "./CourseRoom.vue";
 import "./workspace.css";
 const nav = {
@@ -170,7 +171,7 @@ function failure(e) {
     {
       401: "请先登录",
       409: "课程记录已变化，请刷新课程",
-      502: "智能体服务没有返回结果，请检查 V3 服务",
+      502: "导师未能生成结果，请检查模型配置、密钥和服务状态",
     }[e.response?.status] ||
     "无法完成操作，请检查后端连接并重试";
 }
@@ -204,6 +205,22 @@ watch(
   },
   { immediate: true },
 );
+const defaults = () => ({ provider: "default", apiKey: "", vision: "local", visionKey: "" });
+const models = ref(defaults());
+const fullPdf = ref(false);
+const elapsed = ref("");
+watch(() => auth.currentUserId, () => { models.value = defaults(); });
+function applySettings(settings) {
+  models.value = settings || defaults();
+  modal.value = "";
+}
+const issues = {
+  visual_auth_failed: "视觉服务拒绝了密钥，请核对平台、密钥及权限后重新上传。",
+  visual_rate_limited: "视觉服务限流，部分页面仅有本地识别结果。",
+  visual_failed: "视觉服务未能完成描述，已保留本地结果。",
+  ocr_failed: "本地 OCR 未完成。",
+  ocr_no_text: "部分图片中没有识别到文字。",
+};
 const extra = ref({ text: "", name: "" });
 const material = computed(() => room.value ? extra.value : draft.value);
 const parsing = ref(false);
@@ -218,6 +235,8 @@ async function attach(e) {
   e.target.value = "";
   parseError.value = "";
   parsing.value = true;
+  elapsed.value = "";
+  const started = performance.now();
   try {
     material.value.text = "";
     material.value.name = "";
@@ -228,11 +247,15 @@ async function attach(e) {
       if (file.size > 100 * 1024 ** 2) throw Error("请上传 100 MB 以内的文件");
       const body = new FormData();
       body.append("file", file);
+      body.append("provider", models.value.vision);
+      if (models.value.vision !== "local") body.append("visionKey", models.value.visionKey);
+      body.append("fullPdf", String(fullPdf.value));
       const { data } = await api.post("/materials/parse", body, {
         timeout: 610000, silent: true, headers: { "Content-Type": "multipart/form-data" },
       });
       if (!data?.segments?.length) throw Error("未识别到文字，请检查文件或补充文本");
       material.value.text = JSON.stringify(data);
+      elapsed.value = ((performance.now() - started) / 1000).toFixed(1) + " 秒";
     }
     material.value.name = file.name;
   } catch (err) {
@@ -340,7 +363,7 @@ async function ask(c, options, key = crypto.randomUUID()) {
     if (!c.items.some((i) => i.key === key)) {
       const { data } = await api.post(
         base(c) + "/submissions",
-        { key, text, exercise, hinted },
+        { key, text, exercise, hinted, clarification: options.clarification },
         { silent: true },
       );
       c.items.push(data.item);
@@ -350,7 +373,8 @@ async function ask(c, options, key = crypto.randomUUID()) {
     timer = setTimeout(poll, 1000);
     await api.post(
       base(c) + "/turns/" + key,
-      { role: role || null, minutes: minutes || null, allowTest: true },
+      { role: role || null, minutes: minutes || null, allowTest: true, provider: models.value.provider,
+        ...(models.value.provider === "default" ? {} : { apiKey: models.value.apiKey }) },
       { silent: true, timeout: 610000 },
     );
     await refresh(c);
@@ -418,6 +442,7 @@ async function ask(c, options, key = crypto.randomUUID()) {
             </option>
           </select>
         </template>
+        <button v-if="auth.isRegistered" :disabled="!!busy" @click="modal = 'models'">模型设置</button>
         <button class="finder" @click="modal = 'search'">
           <Ico name="search" :size="17" /><span>搜索课程、资料、知识点</span>
         </button>
@@ -586,6 +611,7 @@ async function ask(c, options, key = crypto.randomUUID()) {
         <button class="dismiss" :disabled="parsing" aria-label="关闭" @click="modal = ''">
           <Ico name="close" />
         </button>
+        <ModelSettings v-if="modal === 'models'" :settings="models" @apply="applySettings" />
         <template v-if="modal === 'account'"
           ><h2>{{ auth.displayName }}</h2>
           <p>你的课程和导师对话已关联当前账号。</p>
@@ -596,6 +622,9 @@ async function ask(c, options, key = crypto.randomUUID()) {
           <p>
             可粘贴文本或导入 TXT、Markdown、插件 JSON。登录后支持 MP4、PPT、PPTX、PDF 和图片，单个文件最多 100 MB。
           </p>
+          <p>视觉识别 · {{ { local: "本机", zhipu: "智谱 GLM", qwen: "阿里云百炼" }[models.vision] }}</p>
+          <label><input type="checkbox" v-model="fullPdf" :disabled="parsing" /> 下一次上传 PDF 时逐页识别图表（较慢）</label>
+          <p>默认优先提取文字，仅对少于 40 个非空白字符的页面进行图像识别。图表或公式较多时建议勾选。</p>
           <input
             type="file"
             accept=".txt,.md,.json,.mp4,.ppt,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff"
@@ -606,7 +635,8 @@ async function ask(c, options, key = crypto.randomUUID()) {
           <p v-if="parseError" role="alert">{{ parseError }}</p>
           <div v-if="preview?.segments?.length && material.name">
             {{ material.name }} · {{ preview.segments.length }} 个片段
-            <p v-for="issue in preview.issues">{{ issue.message || issue }}</p>
+            {{ elapsed ? " · " + elapsed : "" }}
+            <p v-for="code in new Set((preview.issues || []).map(i => i.code))">{{ issues[code] || code }}</p>
           </div>
           <textarea v-else :disabled="parsing"
             rows="8"

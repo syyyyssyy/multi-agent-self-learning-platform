@@ -84,6 +84,15 @@ class DiscussionTests(IsolatedAsyncioTestCase):
         self.assertEqual(calls,3)
         self.assertEqual(result["calls"][1]["message"],"依据选型条件")
 
+    def test_clarification_context_is_explicit(self):
+        card = dict(key="card",kind="CLARIFY",title="条件",content="请说明计算方法",refs=[])
+        reply = dict(USER, refs=["card"], content="我用了平均数")
+        def context(user):
+            return Discussion(dict(items=[card,user],event=user["key"])).context("route")
+        self.assertEqual(context(reply)["clarification"],
+                         {"question":card["content"],"answer":reply["content"]})
+        self.assertNotIn("clarification", context(USER))
+
     async def test_fixed_polling_order_and_no_routing(self):
         out=await self.simulate([SOURCE,USER],
             [GUIDE,CLARITY_PASS,PLAN,OK,TUTOR,QUIZ,REPLY],
@@ -102,3 +111,22 @@ class DiscussionTests(IsolatedAsyncioTestCase):
         self.assertEqual([c["stage"] for c in out["calls"]],
                          ["diagnostician","tutor","planner","audit","report","assessor","reply"])
         self.assertEqual(out["status"],"waiting")
+
+
+class ModelScopeTests(IsolatedAsyncioTestCase):
+    async def test_private_settings_removed_before_dispatch_and_reset_on_failure(self):
+        from unittest.mock import patch
+        import asyncio, model, v3_api
+        from fastapi import HTTPException
+        observed = []
+        class Probe:
+            def __init__(self, payload, **kwargs):
+                observed.append(set(payload))
+            async def run(self):
+                observed.append(await asyncio.to_thread(model.settings))
+                raise ValueError("test failure")
+        with patch.dict("os.environ", {"WORKSPACE_AGENT_TOKEN": "test"}), patch.object(v3_api, "Discussion", Probe):
+            with self.assertRaises(HTTPException):
+                await v3_api.discuss({"ticket":"t", "generation":{"provider":"qwen-plus","key":"test-key"}}, "test")
+        self.assertEqual(observed, [{"ticket"}, (model.PROVIDERS["qwen-plus"],"qwen-plus","test-key")])
+        self.assertIsNone(model.generation.get())
