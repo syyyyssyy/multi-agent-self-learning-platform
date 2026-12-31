@@ -36,7 +36,7 @@ def deck_file(tmp_path):
 
 def test_slide_pages_tables_notes(deck_file):
     parsed = MultimodalParser().parse(path=deck_file, **IDS)
-    assert parsed["schema_version"] == "1.0"
+    assert parsed["schema_version"] == "1.1"
     assert parsed["total_pages"] == 3
     assert parsed["content_sha256"] == sha256(deck_file.read_bytes()).hexdigest()
     assert [(r["page"], r["section"], r["text"]) for r in parsed["segments"]] == [
@@ -62,7 +62,17 @@ def test_video_mapping_and_conflict(monkeypatch, tmp_path, deck_file):
         parser.parse(path=deck_file, course_id="cnn-01", source_id="slides-v1")
     )
     params = dict(input_size=32, kernel=3, stride=1, padding=0)
-    report = audit(speech, slides, **params)
+    assert audit(speech, slides, **params)["status"] == "needs_review"
+    review = dict(
+        review_id="r1",
+        source_id=speech.source_id,
+        content_sha256=speech.content_sha256,
+        segment_id=segment.segment_id,
+        reviewer="验收",
+        reviewed_at="2026-12-30T12:00:00Z",
+        reason="确认示例的语音片段",
+    )
+    report = audit(speech, slides, reviews=[review], **params)
     assert report["status"] == "conflict_checked"
     claims = report["roles"][0]["claims"]
     assert claims[0]["start_s"] == 11.5
@@ -84,7 +94,7 @@ def test_identifiers_and_format(tmp_path):
             path=tmp_path / "any.mp4", course_id="demo", source_id="../bad"
         )
     with pytest.raises(ValueError, match="Supported formats"):
-        MultimodalParser().parse(path=Path("bad.pdf"), **IDS)
+        MultimodalParser().parse(path=Path("bad.docx"), **IDS)
 
 
 def test_contract_rejects_invalid_evidence():
