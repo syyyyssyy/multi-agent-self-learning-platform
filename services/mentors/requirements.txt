@@ -1,0 +1,4 @@
+agent-framework-core==1.29.0
+agent-framework-orchestrations==1.4.2
+fastapi==0.115.14
+uvicorn==0.34.3

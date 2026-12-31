@@ -1,0 +1,313 @@
+[
+  {
+    "key": "src_e09ebde2-c19d-3dc3-8dc0-6d6d54f5eb15",
+    "kind": "SOURCE",
+    "role": "PLUGIN",
+    "title": "容器与虚拟机 / 01",
+    "content": "容器通过操作系统级虚拟化隔离进程和资源，同一宿主机的容器通常共享宿主机内核。虚拟机通过虚拟机监控器提供虚拟硬件，每台虚拟机有独立的客户操作系统与内核。容器通常启动更快、资源开销更低。需要不同内核或更强隔离边界时，可以选用虚拟机。",
+    "refs": [],
+    "replaces": null,
+    "location": {
+      "courseId": "cloud",
+      "sourceId": "容器与虚拟机",
+      "segmentId": "01",
+      "media": "text",
+      "method": null,
+      "page": null,
+      "startSeconds": null,
+      "endSeconds": null
+    },
+    "minutes": null,
+    "hinted": false,
+    "runId": null
+  },
+  {
+    "key": "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+    "kind": "REQUEST",
+    "role": "STUDENT",
+    "title": "学习请求",
+    "content": "我只有15分钟，想学会如何选用容器或虚拟机。请导师们讨论，提炼知识点，编写简短讲义，制定计划，并给我一道实际选型练习。请相互回应，说明为什么这样安排。",
+    "refs": [],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": null
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N1",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "容器的隔离机制",
+    "content": "容器通过操作系统级虚拟化实现进程和资源隔离，所有容器共享宿主机内核。这意味着容器轻量高效，但隔离边界相对较弱，不同容器间的内核环境一致。适用于应用无需修改内核即可运行的场景。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "src_e09ebde2-c19d-3dc3-8dc0-6d6d54f5eb15"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N2",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "虚拟机的隔离机制",
+    "content": "虚拟机通过虚拟机监控器提供完整虚拟硬件，每台虚拟机运行独立的客户操作系统和内核。隔离边界更强，但启动慢、资源开销大。适用于需要不同内核版本或安全隔离要求高的场景。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "src_e09ebde2-c19d-3dc3-8dc0-6d6d54f5eb15"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N3",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "容器在性能与开销上的优势",
+    "content": "容器启动速度和资源利用效率优于虚拟机，适合需要快速弹性伸缩、微服务架构等对启动时间敏感的场景。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "src_e09ebde2-c19d-3dc3-8dc0-6d6d54f5eb15"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N4",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "选型决策的关键判断条件",
+    "content": "当应用场景需要运行不同内核或要求更强的隔离边界时，应选用虚拟机；反之，在共享内核可接受、追求轻量和速度的场景下，容器是更合适的选择。这是选型的两个核心判断维度。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "src_e09ebde2-c19d-3dc3-8dc0-6d6d54f5eb15"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N5",
+    "kind": "INDEX",
+    "role": "GUIDE",
+    "title": "知识索引",
+    "content": "容器的隔离机制\n虚拟机的隔离机制\n容器在性能与开销上的优势\n选型决策的关键判断条件",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "src_e09ebde2-c19d-3dc3-8dc0-6d6d54f5eb15",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N1",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N2",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N3",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N6",
+    "kind": "LESSON",
+    "role": "TUTOR",
+    "title": "容器与虚拟机选型：两个关键判断维度",
+    "content": "容器与虚拟机的选型，核心在于两个维度的判断：是否需要独立内核，以及隔离边界要求的强弱。\n\n一、隔离机制的差异\n容器共享宿主机内核，通过操作系统级虚拟化隔离进程和资源，启动快、开销低。虚拟机则各自运行独立的客户操作系统和内核，隔离边界更强，但启动慢、资源占用高。\n\n二、选型判断逻辑\n判断条件一：应用是否需要运行不同内核？如果是，必须选虚拟机。\n判断条件二：是否要求强隔离边界？如果安全要求极高，倾向虚拟机。\n两个条件都不满足时，容器是更轻量的选择。\n\n三、具体示范\n假设你的团队要部署一组微服务，每个服务是标准Web应用，使用相同版本的Linux内核，需要秒级弹性伸缩。分析：不需要不同内核，隔离边界要求常规，启动速度是刚需。结论：选容器。共享内核完全可行，快速启动和轻量资源开销正好匹配弹性伸缩需求。\n\n但如果同一公司还有一个遗留系统，依赖自行编译的特殊内核模块，同时需要与Web服务部署在同一台物理机上。遗留系统必须用虚拟机，因为它需要独立内核；而Web服务仍然可以用容器。两者可在同一宿主机上并存，各司其职。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N1",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N2",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N3",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7",
+    "kind": "PLAN",
+    "role": "PLANNER",
+    "title": "容器与虚拟机选型速成",
+    "content": "先建立两种技术隔离与性能的认知，再归纳选型判断维度，最后用场景练习巩固决策能力。15分钟紧凑推进。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N1",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N2",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N3",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 15,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N8",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "理解隔离机制差异",
+    "content": "阅读容器与虚拟机隔离原理，标注两者在隔离边界和内核共享上的核心区别",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 4,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N9",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "理解性能与开销对比",
+    "content": "梳理容器在启动速度、资源利用上的优势及其适用场景",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 3,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N10",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "归纳选型判断框架",
+    "content": "提炼两个核心判断维度：内核需求与隔离强度要求，形成选型决策逻辑",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 4,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N11",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "场景选型练习",
+    "content": "用实际应用场景进行容器与虚拟机选型判断，练习运用决策框架得出结论",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 4,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N12",
+    "kind": "REVIEW",
+    "role": "GUIDE",
+    "title": "计划核查",
+    "content": "PLAN、TASK均与原始材料I1一致：隔离机制、性能对比、选型两维度（内核需求与隔离强度）在材料中均有对应依据，任务顺序合理，时间分配无冲突。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7",
+      "src_e09ebde2-c19d-3dc3-8dc0-6d6d54f5eb15"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N13",
+    "kind": "QUIZ",
+    "role": "ASSESSOR",
+    "title": "场景选型练习",
+    "content": "某公司部署多租户SaaS平台，不同客户需要各自运行Linux 3.x和5.x两种内核版本，且客户间数据安全隔离为合规硬性要求。请判断应选容器还是虚拟机，并用选型两个核心判断维度分别说明理由（80字以内）。提交：选型结论+两条判断依据。",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_N14",
+    "kind": "REPLY",
+    "role": "COMPANION",
+    "title": "智能学伴",
+    "content": "15分钟紧凑学习已就绪！先理解容器与虚拟机的隔离差异，再掌握\"内核需求\"和\"隔离强度\"两个选型维度，最后用场景练习检验判断力。讲义、计划、练习题都已准备好，请打开成果开始学习。最后的选型练习请自己独立分析，加油！",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N1",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N2",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N3",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N4",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N5",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N8",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N9",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N10",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N11",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N12",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N13"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  },
+  {
+    "key": "v3_8b53fad35b334f1695a1e251ec3c0c5a_log",
+    "kind": "DECISION",
+    "role": "HARNESS",
+    "title": "协作记录",
+    "content": "{\"status\":\"waiting\",\"calls\":[{\"role\":\"companion\",\"stage\":\"route\",\"reason\":\"学生需全套：提炼知识点、排15分钟计划、写讲义、出选型练习。\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":650,\"output\":91},\"outputs\":[],\"next\":[\"guide\"],\"message\":\"15分钟内掌握容器与虚拟机选型，需要四位导师协作。知识点先行提炼，再定分配方案，然后出精简讲义，最后配一道实际选型练习巩固判断力。\",\"id\":1,\"respond_to\":null,\"pending\":[\"planner\",\"tutor\",\"assessor\"]},{\"role\":\"guide\",\"stage\":\"guide\",\"reason\":\"围绕选型判断提取四个知识点，覆盖两种技术机制及决策条件\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":631,\"output\":317},\"outputs\":[\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N1\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N2\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N3\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N4\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N5\"],\"next\":[\"tutor\"],\"message\":\"课程研究员从原始材料提炼了四个知识点：容器与虚拟机各自的隔离机制、性能差异、选型判断条件。建议导师在编写讲义时以\",\"id\":2,\"respond_to\":1,\"pending\":[\"planner\",\"assessor\"]},{\"role\":\"tutor\",\"stage\":\"tutor\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":903,\"output\":608},\"error\":\"需非空字符串 message\"},{\"role\":\"tutor\",\"stage\":\"tutor\",\"reason\":\"选取微服务与遗留系统并存场景，直观展示两个判断维度的实际运用。\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":936,\"output\":376},\"outputs\":[\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N6\"],\"next\":[\"planner\"],\"message\":\"回应课程研究员提炼的知识点：选型讲义应围绕两个判断维度展开，用具体场景示范帮助学生建立判断框架。已按此思路编写，建议规划师据此安排讲解顺序。\",\"id\":3,\"respond_to\":2,\"pending\":[\"assessor\"]},{\"role\":\"planner\",\"stage\":\"planner\",\"reason\":\"按隔离机制→性能对比→判断框架→场景练习递进，匹配15分钟预算\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":948,\"output\":231},\"outputs\":[\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N7\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N8\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N9\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N10\",\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N11\"],\"next\":[\"audit\"],\"message\":\"导师建议围绕选型两个判断维度展开，我据此设计先分后合的学习路径，最后以场景练习检验判断框架的掌握。\",\"id\":4,\"respond_to\":3,\"pending\":[\"assessor\"]},{\"role\":\"guide\",\"stage\":\"audit\",\"reason\":\"TASK陈述与I1原文吻合，无学科规则误述或事实假设问题\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":1019,\"output\":72},\"outputs\":[\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N12\"],\"next\":[\"assessor\"],\"message\":\"计划、任务均与原始材料原课一致：隔离机制、性能对比、选型两维度（内核需求与隔离强度）在材料中均有对应依据，任务顺序合理，时间分配无冲突。\",\"id\":5,\"respond_to\":4,\"pending\":[]},{\"role\":\"assessor\",\"stage\":\"assessor\",\"reason\":\"考查学生运用隔离强度与内核需求两个维度做选型判断的能力\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":1088,\"output\":192},\"outputs\":[\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N13\"],\"next\":[\"reply\"],\"message\":\"这道练习要求学生用内核需求和隔离强度两个维度分析真实场景，检验选型判断框架是否真正建立。\",\"id\":6,\"respond_to\":5,\"pending\":[]},{\"role\":\"companion\",\"stage\":\"reply\",\"reason\":\"本轮交付含讲义、计划及场景选型练习，引导学生在15分钟内完成学习。\",\"usage\":{\"model\":\"qwen4\",\"requested_model\":\"ecnu-plus\",\"input\":980,\"output\":91},\"outputs\":[\"v3_8b53fad35b334f1695a1e251ec3c0c5a_N14\"],\"next\":[],\"message\":\"15分钟紧凑学习已就绪！先理解容器与虚拟机的隔离差异，再掌握\\\"内核需求\\\"和\\\"隔离强度\\\"两个选型维度，最后用场景练习检验判断力。讲义、计划、练习题都已准备好，请打开成果开始学习。最后的选型练习请自己独立分析，加油！\",\"id\":7,\"respond_to\":6,\"pending\":[]}]}",
+    "refs": [
+      "4ea9ba75-8da4-4b66-8ef1-b0fc999acfe6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N1",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N2",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N3",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N4",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N5",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N6",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N7",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N8",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N9",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N10",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N11",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N12",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N13",
+      "v3_8b53fad35b334f1695a1e251ec3c0c5a_N14"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_8b53fad35b334f1695a1e251ec3c0c5a"
+  }
+]

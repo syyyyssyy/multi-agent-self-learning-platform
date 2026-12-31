@@ -1,0 +1,713 @@
+[
+  {
+    "key": "src_b558483b-652b-336e-9080-f67135605215",
+    "kind": "SOURCE",
+    "title": "平均速度",
+    "role": "PLUGIN",
+    "content": "平均速度等于总路程除以总时间。两段行程用时相等时，可直接取两个速度的算术平均。若路程相等，需分别用路程除以速度得到各段时间，再求全程平均速度。统一单位。",
+    "refs": [],
+    "location": {
+      "sourceId": "平均速度",
+      "media": "pptx",
+      "page": 1
+    }
+  },
+  {
+    "key": "intro",
+    "kind": "REQUEST",
+    "role": "STUDENT",
+    "title": "学习请求",
+    "content": "提炼知识点，制定12分钟自学计划，讲解等路程的平均速度，再出一道相关的等路程计算题让我做。",
+    "refs": []
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N1",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "平均速度的定义",
+    "content": "平均速度是总路程与总时间的比值；计算时必须按全程路程和全程用时来除。",
+    "refs": [
+      "intro",
+      "src_b558483b-652b-336e-9080-f67135605215"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N2",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "等时间行程求平均速度",
+    "content": "当两段行程所用时间相等时，平均速度可以直接取两段速度的算术平均；该简便方法只适用于时间相等的情形。",
+    "refs": [
+      "intro",
+      "src_b558483b-652b-336e-9080-f67135605215"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "等路程行程求平均速度",
+    "content": "当两段或多段行程的路程相等时，不能直接对速度取算术平均，应先用每段路程除以对应速度求出各段用时，再用总路程除以总时间。",
+    "refs": [
+      "intro",
+      "src_b558483b-652b-336e-9080-f67135605215"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N4",
+    "kind": "CONCEPT",
+    "role": "GUIDE",
+    "title": "速度计算中的单位统一",
+    "content": "代入路程、时间、速度前须使各量单位一致，避免因单位不统一导致计算错误。",
+    "refs": [
+      "intro",
+      "src_b558483b-652b-336e-9080-f67135605215"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N5",
+    "kind": "INDEX",
+    "role": "GUIDE",
+    "title": "知识索引",
+    "content": "平均速度的定义\n等时间行程求平均速度\n等路程行程求平均速度\n速度计算中的单位统一",
+    "refs": [
+      "intro",
+      "src_b558483b-652b-336e-9080-f67135605215",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N1",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N2",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N6",
+    "kind": "PLAN",
+    "role": "PLANNER",
+    "title": "等路程平均速度12分钟自学计划",
+    "content": "先回顾平均速度定义与等时间简便法，再重点学习等路程情形下“先求各段时间、再用总路程除以总时间”的方法，强调单位统一；最后通过一道等路程计算题检验理解。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N1",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N2",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 12,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N7",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "回顾平均速度定义",
+    "content": "阅读N1，用自己的话复述平均速度的计算方法，明确必须用总路程除以总时间。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 2,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N8",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "辨析等时间与等路程",
+    "content": "阅读N2和N3，对比两种情形：等时间可直接取速度算术平均，等路程不能直接平均，需要先求时间。列出两者的适用条件。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 2,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N9",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "推导等路程平均速度方法",
+    "content": "阅读N3，跟随推导：设每段路程为s，各段速度为v1、v2，分别写出各段用时，再写出总路程与总时间，最后得出平均速度表达式。不代替推导，自行整理步骤。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 3,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N10",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "单位统一检查",
+    "content": "阅读N4，列出代入计算前需检查的单位一致性要点，并思考若路程用千米、速度用米/秒时应如何调整。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 2,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N11",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "完成等路程计算题",
+    "content": "独立完成教师提供的等路程计算题：先写已知、统一单位，再分段求时间，最后用总路程除以总时间，保留完整步骤。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 3,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N12",
+    "kind": "REVIEW",
+    "role": "GUIDE",
+    "title": "计划核查",
+    "content": "计划与任务符合原始材料：区分等时间可直接平均、等路程需分段求时间再求总速度；强调单位统一，含一道等路程练习题。未发现误述规则、混淆运算、将假设写成事实或违反时间禁题要求。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6",
+      "src_b558483b-652b-336e-9080-f67135605215"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N13",
+    "kind": "LESSON",
+    "role": "TUTOR",
+    "title": "等路程行程的平均速度",
+    "content": "平均速度是总路程与总时间的比值，计算时必须按全程路程和全程用时来除。当两段行程所用时间相等时，平均速度可以直接取两段速度的算术平均；这个简便方法只适用于时间相等的情形。当两段或多段行程的路程相等时，不能对速度直接取算术平均。正确做法是：先用每段路程除以对应速度，求出各段用时；再把各段路程相加得到总路程，把各段用时相加得到总时间；最后用总路程除以总时间。代入路程、时间、速度之前，须使各量单位一致，避免因单位不统一导致计算错误。\n\n示范：一辆车以60千米/时行驶一段路程，返回时以40千米/时行驶同样长的路程。若把速度直接平均，得到50千米/时，这是错误的，因为两段所用时间不同。正确计算是：设每段路程为120千米，去时用时120÷60=2小时，返回用时120÷40=3小时；全程路程240千米，总时间5小时，平均速度240÷5=48千米/时。\n\n诊断后换例：若两段路程相等但速度差别更大，例如去时80千米/时、返回20千米/时，仍先分别求时间。设每段路程为80千米，去时1小时，返回4小时，总路程160千米，总时间5小时，平均速度160÷5=32千米/时，而不是直接取50千米/时。关键提醒：等路程时先算时间，再算总路程除以总时间；只有等时间时才可直接取速度的算术平均。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N1",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N2",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N14",
+    "kind": "QUIZ",
+    "role": "ASSESSOR",
+    "title": "等路程往返的平均速度",
+    "content": "小明骑自行车从家到图书馆，去时速度为 15 km/h，返回时速度为 10 km/h。往返路程相同，且途中不停留。\n\n问题：\n(1) 请说明能否用 (15+10)÷2 求往返的平均速度，并说明理由。\n(2) 求小明往返的平均速度（单位：km/h），写出完整计算过程。\n\n提交要求：写出推理依据、设出的未知量、分段求时间的式子、总路程与总时间的比值，最后给出带单位的答案。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_N15",
+    "kind": "REPLY",
+    "role": "COMPANION",
+    "title": "智能学伴",
+    "content": "本轮成果已生成：等路程平均速度要点与12分钟自学计划，含自测题。请先阅读讲解并独立完成题目，写完后再核对。",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N1",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N2",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N4",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N5",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N7",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N8",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N9",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N10",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N11",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N12",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N13",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N14"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "v3_2a36e071081f44a0a93a30be68c5c28e_log",
+    "kind": "DECISION",
+    "role": "HARNESS",
+    "title": "协作记录",
+    "content": "{\"status\":\"waiting\",\"calls\":[{\"role\":\"companion\",\"stage\":\"route\",\"reason\":\"用户明确请求提炼知识点、制定12分钟自学计划、讲解等路程平均速度并出题练习，需依次安排知识点整理、时间规划、讲义讲解和测评出题。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":430,\"output\":62},\"outputs\":[],\"next\":[\"guide\",\"planner\",\"tutor\",\"assessor\",\"reply\"]},{\"role\":\"guide\",\"stage\":\"guide\",\"reason\":\"资料给出平均速度定义、等时间与等路程两种求法及单位统一要求，均可独立学习；等路程知识点对应请求的讲解重点。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":403,\"output\":241},\"outputs\":[\"v3_2a36e071081f44a0a93a30be68c5c28e_N1\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N2\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N3\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N4\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N5\"],\"next\":[\"planner\",\"tutor\",\"assessor\",\"reply\"]},{\"role\":\"planner\",\"stage\":\"planner\",\"reason\":\"围绕等路程平均速度的核心方法安排自学，先建立定义与适用条件，再推导方法并练习，符合12分钟总预算。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":478,\"output\":422},\"outputs\":[\"v3_2a36e071081f44a0a93a30be68c5c28e_N6\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N7\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N8\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N9\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N10\",\"v3_2a36e071081f44a0a93a30be68c5c28e_N11\"],\"next\":[\"audit\",\"tutor\",\"assessor\",\"reply\"]},{\"role\":\"guide\",\"stage\":\"audit\",\"reason\":\"陈述与材料一致，12分钟计划合理，任务聚焦等路程平均速度且未提前给出结论或引用学生作答。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":772,\"output\":93},\"outputs\":[\"v3_2a36e071081f44a0a93a30be68c5c28e_N12\"],\"next\":[\"tutor\",\"assessor\",\"reply\"]},{\"role\":\"tutor\",\"stage\":\"tutor\",\"reason\":\"知识点聚焦等路程情形下平均速度的计算，示范通过对比直接平均与正确求时间的方法，帮助学生理解为何等路程不能直接取算术平均，并用单位统一提醒降低计算错误。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":575,\"output\":407},\"outputs\":[\"v3_2a36e071081f44a0a93a30be68c5c28e_N13\"],\"next\":[\"assessor\",\"reply\"]},{\"role\":\"assessor\",\"stage\":\"assessor\",\"reason\":\"考查等路程行程不能直接平均速度，需分段求时间后用总路程除以总时间。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":587,\"output\":496},\"outputs\":[\"v3_2a36e071081f44a0a93a30be68c5c28e_N14\"],\"next\":[\"reply\"]},{\"role\":\"companion\",\"stage\":\"reply\",\"reason\":\"提供学习成果入口并引导独立作答，不泄露题目答案。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":1437,\"output\":56},\"outputs\":[\"v3_2a36e071081f44a0a93a30be68c5c28e_N15\"],\"next\":[]}]}",
+    "refs": [
+      "intro",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N1",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N2",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N4",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N5",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N6",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N7",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N8",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N9",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N10",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N11",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N12",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N13",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N14",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N15"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_2a36e071081f44a0a93a30be68c5c28e"
+  },
+  {
+    "key": "wrong",
+    "kind": "ANSWER",
+    "role": "STUDENT",
+    "title": "学生作答",
+    "content": "我的答案是把两段速度直接相加，不用除以时间，因为路程一样长。",
+    "refs": [
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N14"
+    ]
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1",
+    "kind": "DIAGNOSIS",
+    "role": "DIAGNOSTICIAN",
+    "title": "等路程求平均速度时混淆了分段速度与总路程、总时间的关系",
+    "content": "学生原有答案为“把两段速度直接相加，不用除以时间，因为路程一样长”。这说明其把“等路程”误当成可以合并或相加速度的条件，尚未建立“平均速度=总路程÷总时间”的计算路径。按题目要求，应分别求两段用时：去时用时 s/15 h，返回用时 s/10 h；总路程为 2s，总时间为 s/15+s/10=s/6 h；平均速度为 2s÷(s/6)=12 km/h。学生原话中把速度相加且明确“不用除以时间”，与正确的总路程除以总时间不同；其“路程一样长”的表述只能解释为先注意到了等路程条件，不能据此认定其已掌握分段求时间。若改为设单程 30 km，则去时 2 h、返回 3 h，总路程 60 km，总时间 5 h，60÷5=12 km/h，与上述结果一致。",
+    "refs": [
+      "wrong",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N2",
+    "kind": "MASTERY",
+    "role": "DIAGNOSTICIAN",
+    "title": "等路程行程求平均速度",
+    "content": "本次仅能确认学生知道“往返路程相同”，并能提出“速度相加”的操作；不能确认其已掌握分段求时间、总路程与总时间的比值及单位统一。当前需要重点纠正：等路程时不能直接对速度取算术平均，也不能跳过除以总时间这一环节。",
+    "refs": [
+      "wrong",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N3",
+    "kind": "LESSON",
+    "role": "TUTOR",
+    "title": "等路程行程的平均速度：先求各段用时",
+    "content": "平均速度是总路程与总时间的比值。等路程行程中，两段速度不同，所用时间也不同，不能把两段速度直接相加，也不能取算术平均。正确步骤是：先用每段路程除以对应速度，分别算出各段用时；再把各段路程相加得到总路程，把各段用时相加得到总时间；最后用总路程除以总时间。代入前要统一单位。\n\n示范：去时速度15千米/时，返回速度10千米/时，路程相同。若直接相加两段速度，并没有得到总路程除以总时间，因此不对。设单程30千米，去时用时30÷15=2小时，返回用时30÷10=3小时；总路程30+30=60千米，总时间2+3=5小时；平均速度60÷5=12千米/时。\n\n换例：去时速度80千米/时，返回速度20千米/时，路程相同。设单程80千米，去时80÷80=1小时，返回80÷20=4小时；总路程160千米，总时间5小时，平均速度160÷5=32千米/时，而不是直接取50千米/时。关键提醒：等路程时先分别求时间，再用总路程除以总时间；只有等时间时才可直接取速度的算术平均。",
+    "refs": [
+      "wrong",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4",
+    "kind": "PLAN",
+    "role": "PLANNER",
+    "title": "等路程平均速度12分钟补学计划",
+    "content": "保留学生已能识别“往返路程相同”的观察；针对其原话“把两段速度直接相加，不用除以时间”，本次不放宽到等时间简便法，集中建立“平均速度=总路程÷总时间”的路径，并区分相加、除以二、除以总时间三种操作。按12分钟分配：先复述定义，再对比操作，再分段求时间，最后做单位检查与换情境验证。",
+    "refs": [
+      "wrong",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1"
+    ],
+    "replaces": "v3_2a36e071081f44a0a93a30be68c5c28e_N6",
+    "location": null,
+    "minutes": 12,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N5",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "复述平均速度定义",
+    "content": "用自己的话写出平均速度必须用哪两个量相除；同时把原做法“两段速度直接相加、不除以时间”写在一旁，标出它与定义不一致之处。",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 2,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N6",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "区分三种操作",
+    "content": "列出“速度相加”“速度相加后除以二”“总路程除以总时间”三种操作，逐条注明各自在什么条件下才能使用；重点写明等路程时不能直接对速度取算术平均。",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 2,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N7",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "按原题数据分段求时间",
+    "content": "沿用原题“去程15 km/h、返程10 km/h、往返路程相同”，先设单程路程为s，分别写出两段用时，再写总路程与总时间，最后完成总路程除以总时间；不跳步。",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 3,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N8",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "单位统一检查",
+    "content": "检查上述路程、速度、时间单位是否一致；另写出若路程用千米、速度用米/秒，代入前应如何调整，只列检查要点。",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 2,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N9",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "换情境独立验证",
+    "content": "独立完成一道新的等路程行程题（两段速度不同），先写已知并统一单位，再分段求时间，最后用总路程除以总时间，保留完整步骤。",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 3,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N10",
+    "kind": "REVIEW",
+    "role": "GUIDE",
+    "title": "计划核查",
+    "content": "草案与任务符合材料定义，保留学生原话步骤并区分相加、除以二与除以总时间，未将推测写成事实；可执行。",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4",
+      "src_b558483b-652b-336e-9080-f67135605215"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N11",
+    "kind": "QUIZ",
+    "role": "ASSESSOR",
+    "title": "等路程三段行程的平均速度辨析与计算",
+    "content": "快递员小周用三轮车运送三个包裹，三段行程的路程都相等，均为 12 km。第一段因上坡，平均速度为 8 km/h；第二段为平路，平均速度为 12 km/h；第三段下坡，平均速度为 24 km/h。三段之间卸货时间忽略不计，可视为连续行驶。\n\n问题：\n(1) 有同学认为：“因为三段路程相等，所以全程平均速度就是三个速度的算术平均数，即 (8+12+24)÷3 = 14.67 km/h。”请判断这种想法是否正确，并说明理由。\n(2) 求小周跑完这三段全程的平均速度（单位：km/h）。要求写出完整的分析和计算过程，包括每段所用时间、总路程、总时间以及最终的平均速度。\n(3) 计算过程中须统一单位，并在结果中注明单位。",
+    "refs": [
+      "wrong",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N12",
+    "kind": "REPLY",
+    "role": "COMPANION",
+    "title": "智能学伴",
+    "content": "已根据你的诊断安排12分钟补学，请打开本轮交付成果，按计划完成复述、辨析和换情境验证。材料中的自测题请先独立作答，暂不提供答案。",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N2",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N3",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N5",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N6",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N7",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N8",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N9",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N10",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N11"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "v3_f0b7e6c132bb4e479cd350da84cb04f8_log",
+    "kind": "DECISION",
+    "role": "HARNESS",
+    "title": "协作记录",
+    "content": "{\"status\":\"waiting\",\"calls\":[{\"role\":\"diagnostician\",\"stage\":\"diagnostician\",\"reason\":\"学生明确给出的操作是“两段速度直接相加、不用除以时间”，与本题要求的“总路程÷总时间”存在关键差距，属于核心概念应用障碍；需优先针对等路程求平均速度的分段求时间与总路程、总时间比值进行诊断和纠正。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":946,\"output\":367},\"outputs\":[\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N1\",\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N2\"],\"next\":[\"tutor\",\"planner\",\"assessor\",\"reply\"]},{\"role\":\"tutor\",\"stage\":\"tutor\",\"reason\":\"诊断显示学生把等路程误当成可加速的条件，需换不同速度情境重学，强化先求分段用时再除总时间的路径。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":1269,\"output\":340},\"outputs\":[\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N3\"],\"next\":[\"planner\",\"assessor\",\"reply\"]},{\"role\":\"planner\",\"stage\":\"planner\",\"reason\":\"学生已注意到往返路程相同，但原话把两段速度直接相加且不除以时间，尚未建立总路程除以总时间的计算路径；需针对此点重学并用新情境验证。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":1261,\"output\":439},\"outputs\":[\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N4\",\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N5\",\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N6\",\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N7\",\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N8\",\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N9\"],\"next\":[\"audit\",\"assessor\",\"reply\"]},{\"role\":\"guide\",\"stage\":\"audit\",\"reason\":\"等路程不可直接取速度算术平均，按总路程除以总时间补学且换情境验证，依据充分。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":925,\"output\":70},\"outputs\":[\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N10\"],\"next\":[\"assessor\",\"reply\"]},{\"role\":\"assessor\",\"stage\":\"assessor\",\"reason\":\"考查等路程多段行程中“平均速度=总路程÷总时间”的应用，辨别学生能否区分等时间与等路程两类情形，避免直接对速度取算术平均。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":711,\"output\":709},\"outputs\":[\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N11\"],\"next\":[\"reply\"]},{\"role\":\"companion\",\"stage\":\"reply\",\"reason\":\"依据诊断与补学计划引导学习，避免代答并保护测试内容。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":1596,\"output\":68},\"outputs\":[\"v3_f0b7e6c132bb4e479cd350da84cb04f8_N12\"],\"next\":[]}]}",
+    "refs": [
+      "wrong",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N2",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N3",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N5",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N6",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N7",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N8",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N9",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N10",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N11",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N12"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_f0b7e6c132bb4e479cd350da84cb04f8"
+  },
+  {
+    "key": "reschedule",
+    "kind": "REQUEST",
+    "role": "STUDENT",
+    "title": "学习请求",
+    "content": "只剩4分钟，只重新规划学习任务，不要出题。",
+    "refs": []
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_N1",
+    "kind": "PLAN",
+    "role": "PLANNER",
+    "title": "4分钟等路程平均速度纠偏补学",
+    "content": "学生已能观察“往返路程相同”，但原答案把两段速度直接相加且明确“不用除以时间”，因此4分钟内不放宽到等时间简便法，也不安排新题。先保留并复述原有计算步骤，再对照定义区分相加、除以二、除以时间三种操作，最后围绕原题数据练习分段求时间与总路程÷总时间路径。",
+    "refs": [
+      "reschedule",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N1",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N2",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N3",
+      "v3_2a36e071081f44a0a93a30be68c5c28e_N4",
+      "v3_f0b7e6c132bb4e479cd350da84cb04f8_N1"
+    ],
+    "replaces": "v3_f0b7e6c132bb4e479cd350da84cb04f8_N4",
+    "location": null,
+    "minutes": 4,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_N2",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "复述原有步骤并对照定义",
+    "content": "原样写出“把两段速度直接相加，不用除以时间，因为路程一样长”，在旁边注明平均速度定义是总路程÷总时间，只标出“直接相加、不除以时间”与定义不一致，不改变原话。",
+    "refs": [
+      "reschedule",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N1"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 1,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_N3",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "区分三种操作",
+    "content": "列出“速度相加”“速度相加后除以二”“总路程除以总时间”，逐条注明使用条件；在等路程情形旁写明不能直接对两段速度取算术平均，也不能跳过除以总时间。",
+    "refs": [
+      "reschedule",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N1"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 1,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_N4",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "按原题数据分段求时间",
+    "content": "沿用原题去程15千米/时、返程10千米/时、往返路程相同，设单程路程为s，分别写出两段用时、总路程与总时间，再写出总路程÷总时间的表达式，不跳步。",
+    "refs": [
+      "reschedule",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N1"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 1,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_N5",
+    "kind": "TASK",
+    "role": "PLANNER",
+    "title": "单位统一检查",
+    "content": "检查上一步路程、速度、时间单位是否一致；只列检查要点：若路程用千米、速度用米/秒，代入前需先统一速度时间单位。",
+    "refs": [
+      "reschedule",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N1"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": 1,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_N6",
+    "kind": "REVIEW",
+    "role": "GUIDE",
+    "title": "计划核查",
+    "content": "核查通过：材料未误述平均速度定义，任务保留学生原话并区分相加、除以二、除时间；未安排新题，符合4分钟限制。",
+    "refs": [
+      "reschedule",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N1",
+      "src_b558483b-652b-336e-9080-f67135605215"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_N7",
+    "kind": "REPLY",
+    "role": "COMPANION",
+    "title": "智能学伴",
+    "content": "已为你规划好这4分钟的纠偏补学：先复述原来的计算步骤，再对照平均速度定义区分几种操作，最后用原题数据练习分段求时间与总路程÷总时间。请打开本轮学习任务，按步骤完成即可。",
+    "refs": [
+      "reschedule",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N1",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N2",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N3",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N4",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N5",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N6"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  },
+  {
+    "key": "v3_5d3cef1cab5f475a999165baa0a7fa78_log",
+    "kind": "DECISION",
+    "role": "HARNESS",
+    "title": "协作记录",
+    "content": "{\"status\":\"completed\",\"calls\":[{\"role\":\"companion\",\"stage\":\"route\",\"reason\":\"用户只剩4分钟且明确只要重新规划学习任务、不要出题；已有知识点与讲解成果可复用，因此只需安排planner重排短时学习任务，不安排测评。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":1559,\"output\":56},\"outputs\":[],\"next\":[\"planner\",\"reply\"]},{\"role\":\"planner\",\"stage\":\"planner\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":1341,\"output\":439},\"error\":\"每项任务须有正整数分钟\"},{\"role\":\"planner\",\"stage\":\"planner\",\"reason\":\"只剩4分钟，保留学生已能识别等路程的观察，围绕原答案直接相加、不除以时间的问题，集中练习平均速度等于总路程除以总时间，不安排新题或测验。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":1354,\"output\":461},\"outputs\":[\"v3_5d3cef1cab5f475a999165baa0a7fa78_N1\",\"v3_5d3cef1cab5f475a999165baa0a7fa78_N2\",\"v3_5d3cef1cab5f475a999165baa0a7fa78_N3\",\"v3_5d3cef1cab5f475a999165baa0a7fa78_N4\",\"v3_5d3cef1cab5f475a999165baa0a7fa78_N5\"],\"next\":[\"audit\",\"reply\"]},{\"role\":\"guide\",\"stage\":\"audit\",\"reason\":\"仅重新规划学习任务，保留原有错误步骤并对照定义纠偏，无禁题或事实误述。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":858,\"output\":73},\"outputs\":[\"v3_5d3cef1cab5f475a999165baa0a7fa78_N6\"],\"next\":[\"reply\"]},{\"role\":\"companion\",\"stage\":\"reply\",\"reason\":\"按学生剩余4分钟仅重排学习任务，保留原题纠偏，不出题，并简要引导学生查看本轮任务。\",\"usage\":{\"model\":\"deepseek-flash\",\"requested_model\":\"ecnu-max\",\"input\":651,\"output\":90},\"outputs\":[\"v3_5d3cef1cab5f475a999165baa0a7fa78_N7\"],\"next\":[]}]}",
+    "refs": [
+      "reschedule",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N1",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N2",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N3",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N4",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N5",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N6",
+      "v3_5d3cef1cab5f475a999165baa0a7fa78_N7"
+    ],
+    "replaces": null,
+    "location": null,
+    "minutes": null,
+    "hinted": false,
+    "runId": "v3_5d3cef1cab5f475a999165baa0a7fa78"
+  }
+]
