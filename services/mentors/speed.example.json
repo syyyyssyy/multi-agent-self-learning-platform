@@ -1,0 +1,6 @@
+{
+  "course_id":"speed-demo",
+  "source_id":"self-authored-example",
+  "kind":"pptx",
+  "segments":[{"segment_id":"p001","method":"slide_text","page":1,"text":"平均速度等于总路程除以总时间。两段行程用时相等时，可直接取两个速度的算术平均。若路程相等，需分别用路程除以速度得到各段时间，再求全程平均速度。统一单位。"}]
+}

@@ -1,0 +1,1093 @@
+.zm {
+  --ink: #101735;
+  --blue: #2445eb;
+  --line: #dce2f1;
+  --soft: #eef3ff;
+  display: flex;
+  height: 100dvh;
+  background: white;
+  color: var(--ink);
+  font:
+    15px/1.55 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  overflow: hidden;
+}
+.zm * {
+  box-sizing: border-box;
+}
+.zm :is(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+  line-height: 1.45;
+}
+.zm h1 {
+  font-weight: 800;
+  font-size: 32px;
+}
+.zm h2 {
+  font-size: 23px;
+}
+.zm h3 {
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zm p {
+  margin: 10px 0 16px;
+  line-height: 1.75;
+}
+.zm :is(input, textarea, button, select) {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  accent-color: var(--blue);
+}
+.zm :is(button, select) {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+.zm button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    transform 0.16s;
+}
+.zm button:hover,
+.zm summary:hover {
+  color: var(--blue);
+}
+.zm button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.zm :is(button, label) > svg {
+  flex: none;
+}
+.zm :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid #5672ff;
+  outline-offset: 2px;
+}
+.zm small {
+  font-size: 13px;
+  color: #606b87;
+}
+.zm .sel,
+.zm nav button:hover {
+  color: #173dde;
+  background: linear-gradient(115deg, #eaf0ff, #dae5ff);
+  font-weight: bold;
+}
+.zm .primary,
+.zm .outline {
+  border-radius: 9px;
+  padding: 9px 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.zm .primary {
+  color: white;
+  background: linear-gradient(115deg, #385bff, #1834e2);
+  box-shadow: 0 4px 10px #163fe324;
+}
+.zm .primary:hover {
+  color: white;
+  background: #102fcd;
+  transform: translateY(-1px);
+}
+.zm .outline {
+  border: 1px solid #8ba0ee;
+  color: #203cab;
+}
+.zm .outline:hover {
+  background: var(--soft);
+}
+.zm-side {
+  width: 200px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: linear-gradient(155deg, #fff, #f9fbff);
+}
+.zm .brand {
+  flex-direction: column;
+  gap: 3px;
+  margin: 28px auto 32px;
+  font-size: 23px;
+  letter-spacing: 2px;
+  font-weight: 900;
+}
+.brand img {
+  width: 58px;
+}
+.zm .brand {
+  letter-spacing: 0.18em;
+  font-size: 26px;
+  text-indent: 0.18em;
+}
+.compact .brand img {
+  width: 46px;
+}
+.zm .compose .outline {
+  margin-bottom: 6px;
+}
+.zm .compose > small {
+  display: block;
+  color: #435588;
+  margin: 4px 0;
+}
+.zm .chat .feed {
+  scrollbar-gutter: stable;
+}
+.zm nav {
+  padding: 0 15px;
+}
+.zm nav button {
+  width: 100%;
+  padding: 13px 0 13px 21px;
+  justify-content: flex-start;
+  gap: 15px;
+  border-radius: 10px;
+  font-size: 16px;
+  margin-bottom: 7px;
+  font-weight: 500;
+}
+.zm nav button:first-child.sel svg {
+  fill: currentColor;
+}
+.zm nav button:nth-child(5) {
+  margin-bottom: 34px;
+  position: relative;
+}
+.zm nav button:nth-child(5):after {
+  content: "";
+  position: absolute;
+  bottom: -17px;
+  height: 1px;
+  width: 95%;
+  left: 2.5%;
+  background: var(--line);
+}
+.zm .trees {
+  width: 98%;
+  margin: auto 0 0 2%;
+}
+.zm-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+}
+.zm-top,
+.zm .heading,
+.zm .bar,
+.zm .bar label,
+.zm .task-line,
+.zm .goal > label,
+.zm .compose label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.zm-top {
+  height: 66px;
+  padding: 0 4%;
+  gap: 23px;
+}
+.zm .finder {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 7px 18px;
+  color: #656e87;
+  font-size: 13px;
+}
+.zm .notice {
+  position: relative;
+}
+.notice i {
+  width: 9px;
+  height: 9px;
+  border-radius: 100%;
+  background: #ff754d;
+  position: absolute;
+  right: -1px;
+  top: -2px;
+  border: 1px solid white;
+}
+.zm .account svg {
+  box-sizing: content-box;
+  color: white;
+  background: #92a8f7;
+  padding: 6px;
+  border-radius: 50%;
+}
+.zm .mobile {
+  display: none;
+}
+.zm-wrap {
+  max-width: 1000px;
+  width: 89%;
+  margin: 18px auto 0;
+  padding-bottom: 50px;
+}
+.zm .hero {
+  height: 144px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-bottom: 32px;
+}
+.zm .hero h1 {
+  font-size: clamp(30px, 3.3vw, 47px);
+  letter-spacing: 0.015em;
+  font-weight: 900;
+  margin-left: 1%;
+}
+.hero svg {
+  position: absolute;
+  bottom: 2px;
+  width: 78%;
+  height: 35%;
+}
+.hero .zm-art {
+  height: auto;
+  width: 23%;
+  right: 1%;
+  bottom: -4px;
+  max-width: 214px;
+  clip-path: polygon(0 99%, 0 78%, 35% 57%, 38% 0, 100% 0, 100% 99%);
+}
+.zm .goal {
+  position: relative;
+  border: 1.5px solid #6b82fc;
+  border-radius: 17px;
+  padding: 0 22px;
+  box-shadow: 0 5px 18px #243bd614;
+  background: white;
+}
+.zm .goal > label {
+  height: 73px;
+  border-bottom: 1px solid var(--line);
+  color: var(--blue);
+}
+.zm .goal input {
+  flex: 1;
+  border: 0;
+  font-size: 19px;
+  color: var(--ink);
+  outline: none;
+  background: none;
+}
+.zm .bar {
+  min-height: 69px;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.zm .bar label {
+  gap: 4px;
+}
+.zm .bar > .primary,
+.zm .bar > span {
+  margin-left: auto;
+}
+.zm .goal .primary {
+  font-size: 17px;
+  padding: 10px 25px;
+  gap: 20px;
+}
+.zm .bar > button:first-child {
+  max-width: 30%;
+  overflow-wrap: anywhere;
+}
+.zm .formats {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+  gap: 7px;
+}
+.formats b {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #8762ff;
+  width: 22px;
+  height: 21px;
+  font-size: 12px;
+  border-radius: 5px;
+}
+.formats b + b {
+  margin-left: 10px;
+  background: #ff853d;
+}
+.formats b:last-child {
+  background: #ee5354;
+}
+.zm .heading {
+  justify-content: space-between;
+  margin: 26px 2px 14px;
+}
+.zm .heading button:not(.primary) {
+  font-size: 14px;
+}
+.course-grid,
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.zm .course-card,
+.team-grid article,
+.task-panel,
+.road {
+  border: 1px solid #d6def1;
+  border-radius: 15px;
+  box-shadow: 0 3px 7px #12339e09;
+  overflow: hidden;
+  background: white;
+}
+.zm .course-card {
+  display: block;
+  text-align: left;
+  padding-bottom: 18px;
+}
+.zm .course-card:hover,
+.team-grid article:hover {
+  border-color: #899ff9;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 16px #213daf13;
+}
+.course-card .cover {
+  width: 100%;
+  display: block;
+}
+.course-card strong,
+.course-card small {
+  display: block;
+  margin: 10px 6% 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.course-card strong {
+  font-size: 20px;
+}
+.course-card small {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.course-card progress {
+  display: block;
+  width: 88%;
+  height: 6px;
+  border: 0;
+  margin: 11px auto 0;
+  appearance: none;
+}
+.course-card progress::-webkit-progress-bar {
+  background: #e5eafb;
+  border-radius: 8px;
+}
+.course-card progress::-webkit-progress-value {
+  background: #4061ff;
+  border-radius: 8px;
+}
+.task-area {
+  position: relative;
+  min-height: 158px;
+}
+.task-panel {
+  width: 80%;
+  padding: 0 18px;
+}
+.zm .task-line {
+  height: 51px;
+  gap: 13px;
+}
+.zm input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  cursor: pointer;
+}
+.zm input:checked + button {
+  text-decoration: line-through;
+  color: #717b94;
+}
+.zm .task-line button {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+}
+.task-line small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.task-line + .task-line {
+  border-top: 1px solid var(--line);
+}
+.task-area .zm-art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15%;
+  max-width: 143px;
+  clip-path: polygon(0 85%, 23% 80%, 25% 0, 100% 0, 100% 100%, 0 100%);
+}
+.zm .flying {
+  float: right;
+  width: 112px;
+}
+.team-grid {
+  clear: both;
+  padding-top: 15px;
+}
+.team-grid article {
+  text-align: center;
+  padding: 14px 10px 22px;
+}
+.team-grid .zm-art {
+  width: 69%;
+  margin: 0 auto 15px;
+}
+.team-grid h3 {
+  justify-content: center;
+}
+.team-grid p {
+  font-size: 14px;
+  color: #58617c;
+}
+.team-grid .outline {
+  width: 80%;
+  padding: 6px;
+}
+.zm-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #0d1a4845;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.zm-shade section {
+  position: relative;
+  background: white;
+  padding: 28px;
+  border-radius: 19px;
+  width: min(92vw, 540px);
+  max-height: 85vh;
+  overflow: auto;
+}
+.zm .dismiss {
+  position: absolute;
+  right: 22px;
+  top: 26px;
+}
+.zm .field,
+.zm textarea {
+  width: 100%;
+  border: 1px solid #bac6ee;
+  border-radius: 9px;
+  padding: 12px;
+  resize: vertical;
+  margin: 14px 0;
+}
+.zm .result {
+  display: flex;
+  width: 100%;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  text-align: left;
+}
+.result small {
+  white-space: nowrap;
+}
+.zm-alert {
+  position: fixed;
+  z-index: 30;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  background: #fff0ea;
+  border: 1px solid #ffc8b4;
+  color: #952f0d;
+  display: flex;
+  gap: 10px;
+  border-radius: 9px;
+}
+.compact .zm-side {
+  width: 144px;
+}
+.compact .brand {
+  font-size: 19px;
+}
+.compact nav {
+  padding: 0 8px;
+}
+.compact nav button {
+  font-size: 14px;
+  gap: 9px;
+  padding-left: 10px;
+}
+.compact .zm-top {
+  padding: 0 2%;
+  height: 62px;
+  border-bottom: 1px solid var(--line);
+}
+.compact .zm-top select {
+  font-size: 18px;
+  font-weight: bold;
+  max-width: 38%;
+}
+.room {
+  display: grid;
+  grid-template-columns: minmax(185px, 18%) minmax(0, 1fr) minmax(326px, 30%);
+  height: calc(100dvh - 62px);
+}
+.room.focus {
+  display: block;
+}
+.zm .widen {
+  margin-left: auto;
+  color: #2548d8;
+  font-size: 13px;
+  font-weight: 500;
+}
+@media (min-width: 1151px) {
+  .room.wide {
+    grid-template-columns: minmax(0, 1fr) 45%;
+  }
+  .room.wide .directory {
+    display: none;
+  }
+}
+@media (max-width: 1150px) {
+  .zm .widen {
+    display: none;
+  }
+}
+.focus :is(.directory, .chat) {
+  display: none;
+}
+.room .directory {
+  border-right: 1px solid var(--line);
+  padding: 18px 14px;
+  overflow: auto;
+}
+.directory h3 {
+  margin: 6px 6px 11px;
+  font-size: 16px;
+}
+.directory button + h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 21px;
+  margin-top: 18px;
+}
+.zm .directory button,
+.directory label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
+  font-size: 14px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.zm .directory button {
+  width: 100%;
+  padding: 8px;
+}
+.directory button:hover {
+  background: var(--soft);
+}
+.directory small {
+  display: block;
+  font-size: 12px;
+}
+.directory b {
+  color: #3654de;
+  background: var(--soft);
+  padding: 0 6px;
+  border-radius: 5px;
+}
+.directory label {
+  padding-left: 7px;
+  gap: 2px;
+}
+.directory label small {
+  margin-left: auto;
+}
+.study,
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.study {
+  padding: 0 clamp(15px, 2vw, 36px);
+  max-width: 980px;
+  margin: auto;
+  width: 100%;
+}
+.reader-head,
+.study footer,
+.tabs,
+.faces,
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reader-head {
+  padding: 12px 0 4px;
+  justify-content: flex-end;
+  font-size: 13px;
+  gap: 20px;
+}
+.zm .reader-head .outline {
+  padding: 4px 10px;
+}
+.tabs {
+  border-bottom: 1px solid var(--line);
+  justify-content: space-around;
+  gap: 0;
+}
+.zm .tabs button {
+  border-bottom: 3px solid transparent;
+  padding: 12px 4px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.zm .tabs .active {
+  border-color: var(--blue);
+  font-weight: bold;
+  color: var(--blue);
+}
+.reader,
+.feed {
+  flex: 1;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 20px 5px;
+  scrollbar-width: thin;
+}
+.reader h1 {
+  font-size: clamp(23px, 2vw, 32px);
+  margin: 4px 0 15px;
+}
+.diagram {
+  width: min(100%, 530px);
+  margin: auto;
+}
+.raw,
+.copy {
+  font-size: 16px;
+  line-height: 1.85;
+}
+.raw,
+.bubble p {
+  white-space: pre-wrap;
+}
+.copy :is(ul, ol) {
+  padding-left: 23px;
+}
+.copy :is(pre, table) {
+  display: block;
+  overflow: auto;
+}
+.zm summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.chips {
+  flex-wrap: wrap;
+  margin: 0 0 15px;
+  font-size: 13px;
+}
+.zm .chips button {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.study footer {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.zm .study footer button {
+  flex: 1;
+  padding: 9px 5px;
+}
+.chat {
+  border-left: 1px solid var(--line);
+  padding: 20px 16px 14px;
+  background: linear-gradient(180deg, #fafdff, white 36%);
+}
+.faces {
+  justify-content: space-between;
+  gap: 6px;
+  margin: 16px 0 10px;
+}
+.faces button {
+  flex: 1;
+}
+.portrait {
+  display: block;
+  border-radius: 100%;
+  overflow: hidden;
+  aspect-ratio: 1;
+  width: 100%;
+  background: #eef2ff;
+  max-width: 53px;
+}
+.portrait .zm-art {
+  width: 144%;
+  margin-left: -22%;
+}
+.faces button:is(:hover, .picked) .portrait {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.zm .feed {
+  font-size: 14px;
+}
+.zm .bubble {
+  width: 94%;
+}
+.bubble p,
+.feed article {
+  background: #eaf1ff;
+  padding: 11px 14px;
+  border-radius: 2px 13px 13px 13px;
+  margin: 6px 0 21px;
+}
+.bubble.mine {
+  margin-left: auto;
+  text-align: right;
+}
+.mine p {
+  text-align: left;
+  background: #f4f5f9;
+  border-radius: 13px 2px 13px 13px;
+}
+.feed article {
+  background: #f6f8ff;
+  margin-bottom: 10px;
+}
+.zm .feed article button {
+  display: flex;
+  text-align: left;
+  font-size: 13px;
+  color: #203ed0;
+  margin: 6px 0;
+}
+.zm .compose label {
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 9px 0;
+  color: #3046a7;
+}
+.zm .compose > button {
+  width: 100%;
+  font-size: 14px;
+}
+.compose form {
+  display: flex;
+  border: 1px solid #bac6ee;
+  border-radius: 12px;
+  padding: 7px;
+  align-items: center;
+}
+.zm .compose textarea {
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  resize: none;
+  font-size: 14px;
+}
+.zm .compose .primary {
+  padding: 10px;
+}
+.detail {
+  margin-top: 32px;
+}
+.detail h2 {
+  margin-top: 30px;
+}
+.detail > .outline {
+  margin-top: 24px;
+}
+.road,
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 34px 12px;
+  margin: 18px 0;
+  background: linear-gradient(white, #e8f4ff);
+}
+.zm .road button,
+.zm .flow button {
+  flex-direction: column;
+  max-width: 155px;
+}
+.road b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: #2649ee;
+  color: white;
+}
+.lab {
+  background: #142140;
+  border-radius: 18px;
+  color: white;
+  padding: 22px 30px;
+}
+.lab .heading {
+  margin: 0;
+}
+.lab small {
+  color: #b8cbff;
+}
+.lab .bar button,
+.lab article button {
+  padding: 5px 12px;
+  border: 1px solid #516695;
+  border-radius: 8px;
+}
+.lab button:hover {
+  color: #82caff;
+}
+.lab .flow {
+  background:
+    linear-gradient(#84abff1a 1px, transparent 1px),
+    linear-gradient(90deg, #84abff1a 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid #3c4e74;
+  border-radius: 12px;
+}
+.flow button {
+  width: 68px;
+  font-size: 14px;
+}
+.flow > svg {
+  color: #af9bff;
+}
+.zm .warning {
+  color: #e99629;
+  font-weight: bold;
+}
+.zm .preview-tip {
+  display: block;
+  margin: 5px 0 9px;
+  font-size: 12px;
+}
+.lab article {
+  border-top: 1px solid #43527b;
+  padding: 18px 0;
+  font-size: 14px;
+}
+.lab article button {
+  margin: 3px;
+  color: #d2deff;
+}
+@media (max-width: 1150px) {
+  .zm-side {
+    width: 170px;
+  }
+  .zm nav button {
+    padding-left: 13px;
+  }
+  .zm .formats,
+  .compact .finder span {
+    display: none;
+  }
+  .compact .zm-side {
+    width: 106px;
+  }
+  .compact nav button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 0;
+    font-size: 13px;
+  }
+  .compact .brand {
+    font-size: 15px;
+  }
+  .room {
+    grid-template-columns: minmax(0, 1fr) 315px;
+  }
+  .directory {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .zm .zm-side {
+    display: none;
+  }
+  .zm .zm-side.expanded {
+    display: flex;
+    position: absolute;
+    inset: 54px auto 0 0;
+    z-index: 12;
+    width: 190px;
+    box-shadow: 5px 8px 25px #101b3920;
+  }
+  .zm .mobile {
+    display: flex;
+  }
+  .zm .zm-top {
+    height: 54px;
+    gap: 12px;
+    padding: 0 14px;
+  }
+  .zm .hero {
+    height: 112px;
+  }
+  .hero .zm-art {
+    max-width: 165px;
+  }
+  .zm .hero h1 {
+    font-size: 4.6vw;
+  }
+  .zm-wrap {
+    width: 92%;
+  }
+  .zm .bar {
+    gap: 12px;
+  }
+  .compact .zm-top .finder,
+  .compact .account span {
+    display: none;
+  }
+  .compact .account {
+    margin-left: auto;
+  }
+  .room {
+    height: calc(100dvh - 54px);
+  }
+}
+@media (max-width: 710px) {
+  .zm {
+    font-size: 14px;
+  }
+  .zm .hero {
+    height: 84px;
+    padding-bottom: 24px;
+  }
+  .zm .hero h1 {
+    font-size: 5.25vw;
+  }
+  .zm .goal {
+    padding: 0 11px;
+  }
+  .zm .goal > label {
+    height: 55px;
+    gap: 9px;
+  }
+  .zm .goal input {
+    font-size: 15px;
+  }
+  .zm .goal .bar {
+    padding: 9px 0;
+    gap: 6px;
+    font-size: 12px;
+    min-height: 56px;
+  }
+  .zm .goal .primary {
+    font-size: 13px;
+    padding: 9px;
+    gap: 3px;
+  }
+  .goal .bar label svg,
+  .finder span,
+  .task-area .zm-art {
+    display: none;
+  }
+  .zm h2 {
+    font-size: 20px;
+  }
+  .course-grid,
+  .team-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .zm .course-card {
+    position: relative;
+    padding: 6px 0 12px 34%;
+    min-height: 104px;
+  }
+  .course-card .cover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34%;
+    height: 100%;
+  }
+  .course-card strong {
+    font-size: 17px;
+  }
+  .course-card small {
+    font-size: 12px;
+  }
+  .task-panel {
+    width: 100%;
+    padding: 0 10px;
+  }
+  .zm .task-line {
+    font-size: 13px;
+  }
+  .room {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .room .study {
+    height: 70dvh;
+    flex: none;
+  }
+  .room.focus .study {
+    height: calc(100dvh - 54px);
+  }
+  .room .chat {
+    height: 78dvh;
+    flex: none;
+    border: 1px solid var(--line);
+  }
+  .zm .tabs button {
+    font-size: 13px;
+  }
+  .compact .zm-top select {
+    font-size: 14px;
+    max-width: 39%;
+  }
+  .compact .zm-top {
+    gap: 7px;
+  }
+  .lab {
+    padding: 16px;
+  }
+  .zm .heading h1 {
+    font-size: 23px;
+  }
+}
