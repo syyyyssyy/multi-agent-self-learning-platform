@@ -19,8 +19,8 @@ import static com.visionary.workspace.WorkspaceService.*;
 /** Never hold the session lock during model calls. Re-check the snapshot at commit. */
 @Service
 public class WorkspaceTurns {
-    public record Options(String role,Integer minutes,Boolean allowTest,String provider,String apiKey) {
-        public Options(String role,Integer minutes,Boolean allowTest) { this(role,minutes,allowTest,null,null); }
+    public record Options(String role,Integer minutes,Boolean allowTest,String provider,String apiKey,Boolean baseline) {
+        public Options(String role,Integer minutes,Boolean allowTest) { this(role,minutes,allowTest,null,null,false); }
         @Override public String toString() { return "Options[redacted]"; }
     }
     public record Result(String runId,String status,List<Entry> entries) {}
@@ -82,6 +82,7 @@ public class WorkspaceTurns {
             require(options.apiKey()!=null && options.apiKey().matches("[!-~]{1,512}"),"请检查生成 API Key");
             body.putObject("generation").put("provider",options.provider()).put("key",options.apiKey());
         }
+        if (Boolean.TRUE.equals(options.baseline())) body.put("baseline",true);
         var items=body.putArray("items");
         boolean anySource=false,usable=false;
         for (Entry entry:snapshot) {
@@ -170,7 +171,8 @@ public class WorkspaceTurns {
                 refs.add(key);
             }
             require(planned==minutes && (options.minutes()==null || minutes<=options.minutes()),"计划时长不合规");
-            var audit=json.createObjectNode().put("status",status);
+            var audit=json.createObjectNode().put("status",status)
+                    .put("baseline",options.role()==null && Boolean.TRUE.equals(options.baseline()));
             var calls=audit.putArray("calls");
             for (var call:result.path("calls")) {
                 var clean=calls.addObject();

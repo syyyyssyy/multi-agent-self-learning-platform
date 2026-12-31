@@ -48,6 +48,7 @@ const chosen = ref(null),
   composer = ref(),
   launcher = ref(),
   message = ref(""),
+  clarifyReply = ref({}),
   answers = ref({}),
   hints = ref({}),
   minutes = ref(null);
@@ -60,6 +61,19 @@ const current = computed(
       .at(-1) ||
     (tab.value === "AI 讲义" && (select("CONCEPT")[0] || select("SOURCE")[0])) || null,
 );
+const pendingClarify = computed(() => {
+  const answered = new Set(select("REQUEST").flatMap(i => i.refs || []));
+  return select("CLARIFY").findLast(i => !answered.has(i.key));
+});
+const readabilityReview = computed(() => {
+  const cur = explanation.value;
+  if (!cur || cur.kind !== "CONCEPT") return null;
+  return (
+    items.value
+      .filter((i) => i.kind === "REVIEW" && (i.refs || []).includes(cur.key))
+      .at(-1) || null
+  );
+});
 const path = computed(() => tasks(c.value)),
   history = computed(() => rounds(c.value));
 const index = ref(Math.max(0, history.value.length - 1));
@@ -103,7 +117,10 @@ watch(() => selectedSource.value?.key, () => sourcePane.value?.scrollTo(0,0));
 function consult(group = process.value) {
   process.value = group;
   chatOpen.value = true;
-  nextTick(() => composer.value?.focus());
+  nextTick(() => {
+    const target = pendingClarify.value && feed.value?.querySelector(".clarify-card textarea");
+    (target || composer.value)?.focus();
+  });
 }
 function dismissChat() {
   chatOpen.value = false;
@@ -197,6 +214,14 @@ async function send(exercise) {
     role.value = "";
   }
 }
+async function sendClarify() {
+  const key = pendingClarify.value?.key;
+  const text = (clarifyReply.value[key] || "").trim();
+  if (!text || props.busy || (select("SOURCE").length && !ready.value)) return;
+  if (!pendingClarify.value) return;
+  const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value, clarification: pendingClarify.value.key });
+  if (ok) delete clarifyReply.value[key];
+}
 watch(
   () => history.value.length,
   (n) => {
@@ -249,13 +274,14 @@ const clock = computed(() =>
     .map((n) => String(n).padStart(2, "0"))
     .join(":"),
 );
-const stage = { route: "调度", audit: "核查", reply: "回复" };
+const stage = { clarity: "可读性复核", route: "调度", audit: "核查", reply: "回复" };
 const wide = ref(false);
 function followDiscussion(i) { show(i); if (window.innerWidth < 1170) dismissChat(); }
 const actionName = (key) =>
   ({
     route: "学伴调度",
     audit: "导学核查",
+    clarity: "可读性复核",
     review: "讲解复核",
     report: "学习报告",
     reply: "学伴汇总",
@@ -276,7 +302,7 @@ const actionName = (key) =>
             @click="index = j"
           >
             第 {{ j + 1 }} 轮</button
-          ><span>{{ tokens.toLocaleString() }} tokens</span>
+          ><span>{{ history[index]?.baseline ? "固定轮询对照 · " : "" }}{{ tokens.toLocaleString() }} tokens</span>
         </div>
         <p v-if="trigger">本轮输入 · {{ trigger }}</p>
         <div class="flow">
@@ -439,7 +465,8 @@ const actionName = (key) =>
         <template v-if="current?.kind === 'SOURCE'">
           <template v-if="explanation">
             <h1>{{ explanation.title }}</h1>
-            <div class="copy" v-html="renderSimpleMarkdown(explanation.content)" />
+            <p v-if="readabilityReview" class="readability-note">可读性复核 · {{ readabilityReview.content }}</p>
+            <div class="copy" :class="{ 'concept-copy': explanation.kind === 'CONCEPT' }" v-html="renderSimpleMarkdown(explanation.content)" />
             <button class="result" v-for="i in related.filter(x => x.key !== explanation.key)" :key="i.key" @click="show(i)">{{ i.title }}</button>
           </template>
           <p v-else>{{ pending(current) ? "对照原始材料核对识别结果，确认后才能用于讲解。" : "这段资料暂无对应讲解。可请导师结合本段举例说明。" }}</p>
@@ -457,13 +484,16 @@ const actionName = (key) =>
             {{ items.includes(current) ? "" : " · 历史版本" }}</small
           >
           <h1>{{ current.title }}</h1>
+          <p v-if="readabilityReview" class="readability-note">
+            可读性复核 · {{ readabilityReview.content }}
+          </p>
           <strong v-if="current.location">{{ position(current) }}</strong>
           <Art
             v-if="c.id === 'cloud' && current.kind === 'LESSON'"
             name="diagram"
             class="diagram"
           />
-          <div class="copy"
+          <div :class="['copy', { 'concept-copy': current.kind === 'CONCEPT' }]"
             v-html="renderSimpleMarkdown(current.content)"
           />
           <div v-if="sources.length" class="chips">
@@ -512,7 +542,7 @@ const actionName = (key) =>
       </div>
       <footer>
         <button ref="launcher" class="consult" :aria-expanded="chatOpen" aria-controls="course-chat" @click="consult()">
-          <Ico name="team" :size="18" /><span>{{ message || (process ? "咨询导师团，讨论下一步怎么学…" : "咨询学伴，问问这部分怎么理解…") }}</span>
+          <Ico name="team" :size="18" /><span>{{ pendingClarify && !c.sample ? "导师需要你补充信息，点击查看" : message || (process ? "咨询导师团，讨论下一步怎么学…" : "咨询学伴，问问这部分怎么理解…") }}</span>
           <Ico name="send" :size="17" />
         </button>
         <button
@@ -577,6 +607,27 @@ const actionName = (key) =>
             <div class="copy" v-html="renderSimpleMarkdown(i.content)" />
           </div>
         </template>
+        <article v-if="pendingClarify && !c.sample" class="clarify-card">
+          <span class="clarify-tag">需要你补充</span>
+          <h3>{{ pendingClarify.title }}</h3>
+          <div
+            class="clarify-body"
+            v-html="renderSimpleMarkdown(pendingClarify.content)"
+          />
+          <textarea
+            v-model="clarifyReply[pendingClarify.key]"
+            rows="2"
+            placeholder="写下缺失的条件、材料或你的想法…"
+            aria-label="补充信息"
+          />
+          <button
+            class="primary"
+            :disabled="!!busy || !clarifyReply[pendingClarify.key]?.trim()"
+            @click="sendClarify"
+          >
+            提交补充 <Ico name="send" />
+          </button>
+        </article>
         <p v-if="busy && c.running && !process" role="status">{{ busy }}…</p>
       </div>
       <div class="compose">

@@ -25,6 +25,7 @@ public final class Workspace {
         REPORT(Section.PROGRESS, Role.PLANNER),
         REQUEST(Section.CHAT, Role.STUDENT),
         REPLY(Section.CHAT, Role.COMPANION),
+        CLARIFY(Section.CHAT, Role.TUTOR, Role.GUIDE, Role.COMPANION),
         REVIEW(Section.COLLABORATION, Role.GUIDE, Role.TUTOR, Role.DIAGNOSTICIAN),
         DECISION(Section.COLLABORATION, Role.HARNESS);
 
@@ -49,5 +50,9 @@ public final class Workspace {
                        List<String> refs, String replaces, Location location, Integer minutes,
                        boolean hinted, String runId) {}
     public record Entry(Item item, Section section, Instant createdAt, String invalidatedBy) {}
-    public record Submission(String key, String text, String exercise, boolean hinted, String replaces) {}
+    public record Submission(String key, String text, String exercise, boolean hinted, String replaces, String clarification) {
+        public Submission(String key,String text,String exercise,boolean hinted,String replaces) {
+            this(key,text,exercise,hinted,replaces,null);
+        }
+    }
 }

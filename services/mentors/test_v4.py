@@ -3,6 +3,10 @@ import json
 from v4 import Discussion
 from test_v3 import SOURCE,CONCEPT,QUESTION,ANSWER,USER,GUIDE,PLAN,TUTOR,QUIZ,REPLY,OK,GRADE
 
+CLARITY_PASS=dict(verdict="pass",content="可读性检查通过，保持原表达",concepts=[])
+CLARITY_REVISE=dict(verdict="revise",content="已把长句改短并补一个例子",concepts=[
+    dict(id="N1",title="平均速度：总路程除以总时间",content="**一句话**：平均速度=总路程÷总时间。\n- 例子：去程60km/h、回程40km/h，全程平均是48km/h，不是50。")])
+
 class DiscussionTests(IsolatedAsyncioTestCase):
     async def simulate(self,items,responses,**opts):
         self.ctx=[]
@@ -27,12 +31,21 @@ class DiscussionTests(IsolatedAsyncioTestCase):
             self.assertEqual(out["calls"][2]["respond_to"],2)
 
     async def test_revision(self):
-        out=await self.simulate([SOURCE,USER],[dict(actions=["planner","guide","tutor"]),GUIDE,PLAN,
-            dict(action="revise",content="删去没有出处的步骤"),PLAN,OK,TUTOR,REPLY])
-        self.assertEqual(out["calls"][2]["withdrawn"],2)
-        self.assertNotIn("outputs",out["calls"][2])
-        self.assertIn("删去没有出处的步骤",self.ctx[4])
+        out=await self.simulate([SOURCE,USER],[dict(actions=["planner","guide","tutor"]),GUIDE,
+            CLARITY_PASS,PLAN,dict(action="revise",content="删去没有出处的步骤"),PLAN,OK,TUTOR,REPLY])
+        self.assertEqual(out["calls"][3]["withdrawn"],2)
+        self.assertNotIn("outputs",out["calls"][3])
+        self.assertIn("删去没有出处的步骤",self.ctx[5])
         self.assertEqual(sum(i["kind"]=="PLAN" for i in out["outputs"]),1)
+
+    async def test_readability_revision(self):
+        out=await self.simulate([SOURCE,USER],[dict(actions=["guide"]),GUIDE,CLARITY_REVISE,REPLY])
+        self.assertEqual([c["stage"] for c in out["calls"]],["route","guide","clarity","reply"])
+        concept=next(i for i in out["outputs"] if i["kind"]=="CONCEPT")
+        self.assertEqual(concept["title"],"平均速度：总路程除以总时间")
+        self.assertIn("例子",concept["content"])
+        self.assertIn("总路程除以总时间",next(i for i in out["outputs"] if i["kind"]=="INDEX")["content"])
+        self.assertTrue(any(i["kind"]=="REVIEW" for i in out["outputs"]))
 
     async def test_single_and_short(self):
         for opts,steps in [({"role":"tutor"},[TUTOR]),({},[dict(actions=[],content="直接答复")])]:
@@ -49,6 +62,17 @@ class DiscussionTests(IsolatedAsyncioTestCase):
             [dict(GRADE,verdict="difficulty"),TUTOR,PLAN,OK,QUIZ,REPLY],rubric="私有细则")
         self.assertNotIn("私有细则","".join(self.ctx[1:]))
 
+    async def test_clarify_card_artifact(self):
+        out=await self.simulate([SOURCE,CONCEPT,QUESTION,ANSWER],
+            [dict(GRADE,verdict="ambiguous"),
+             dict(TUTOR,action="clarify",title="需要补充信息",content="请说明你当时怎么理解题意。"),
+             REPLY],rubric="私有细则")
+        self.assertEqual([c["stage"] for c in out["calls"]],
+                         ["diagnostician","review","reply"])
+        self.assertIn("CLARIFY",[i["kind"] for i in out["outputs"]])
+        clarify=next(i for i in out["outputs"] if i["kind"]=="CLARIFY")
+        self.assertIn("请说明",clarify["content"])
+
     async def test_no_regeneration_for_optional_message(self):
         calls=0
         steps=iter([dict(actions=["tutor"]),TUTOR,REPLY])
@@ -59,6 +83,34 @@ class DiscussionTests(IsolatedAsyncioTestCase):
         result=await Discussion(dict(items=[SOURCE,CONCEPT,USER],event="u"),fake).run()
         self.assertEqual(calls,3)
         self.assertEqual(result["calls"][1]["message"],"依据选型条件")
+
+    def test_clarification_context_is_explicit(self):
+        card = dict(key="card",kind="CLARIFY",title="条件",content="请说明计算方法",refs=[])
+        reply = dict(USER, refs=["card"], content="我用了平均数")
+        def context(user):
+            return Discussion(dict(items=[card,user],event=user["key"])).context("route")
+        self.assertEqual(context(reply)["clarification"],
+                         {"question":card["content"],"answer":reply["content"]})
+        self.assertNotIn("clarification", context(USER))
+
+    async def test_fixed_polling_order_and_no_routing(self):
+        out=await self.simulate([SOURCE,USER],
+            [GUIDE,CLARITY_PASS,PLAN,OK,TUTOR,QUIZ,REPLY],
+            baseline=True,minutes=5)
+        self.assertEqual([c["stage"] for c in out["calls"]],
+                         ["guide","clarity","planner","audit","tutor","assessor","reply"])
+        self.assertEqual([c["role"] for c in out["calls"]],
+                         ["guide","tutor","planner","guide","tutor","assessor","companion"])
+        self.assertFalse(any(c["stage"]=="route" for c in out["calls"]))
+
+    async def test_fixed_polling_answer_does_not_branch_on_verdict(self):
+        out=await self.simulate([SOURCE,CONCEPT,QUESTION,ANSWER],
+            [dict(GRADE,verdict="difficulty"),TUTOR,PLAN,OK,
+             dict(title="阶段",content="复习建议"),QUIZ,REPLY],
+            baseline=True,rubric="私有细则")
+        self.assertEqual([c["stage"] for c in out["calls"]],
+                         ["diagnostician","tutor","planner","audit","report","assessor","reply"])
+        self.assertEqual(out["status"],"waiting")
 
 
 class ModelScopeTests(IsolatedAsyncioTestCase):

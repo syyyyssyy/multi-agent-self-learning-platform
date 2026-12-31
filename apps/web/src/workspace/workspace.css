@@ -711,6 +711,103 @@
   display: block;
   overflow: auto;
 }
+.reader .copy.concept-copy {
+  font-size: 16.5px;
+  line-height: 1.9;
+  color: #25384b;
+  background: #fbfcff;
+  border: 1px solid #e1e8f5;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.copy.concept-copy :is(h1, h2, h3) {
+  font-size: 1.08em;
+  line-height: 1.5;
+  margin: 1.1em 0 0.45em;
+  color: #172536;
+}
+.copy.concept-copy :is(h1, h2, h3):first-child {
+  margin-top: 0;
+}
+.copy.concept-copy p {
+  margin: 0.55em 0;
+}
+.copy.concept-copy :is(ul, ol) {
+  margin: 0.55em 0;
+  padding-left: 1.35em;
+}
+.copy.concept-copy li {
+  margin: 0.25em 0;
+}
+.copy.concept-copy strong {
+  color: #172536;
+}
+.copy.concept-copy blockquote {
+  margin: 0.8em 0;
+  padding: 0.5em 0.9em;
+  border-left: 3px solid #8aa4ff;
+  background: #f3f6ff;
+  border-radius: 6px;
+}
+.readability-note {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  color: #52657a;
+  font-size: 13px;
+  line-height: 1.6;
+  background: #eef6ff;
+  border: 1px solid #d6e4ff;
+  border-radius: 8px;
+}
+.clarify-card {
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #f0c98a;
+  background: #fff8ec;
+  box-shadow: 0 4px 14px rgba(23, 37, 54, 0.05);
+}
+.clarify-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a420d;
+  background: #ffe6c2;
+}
+.clarify-card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #4d3318;
+}
+.clarify-body {
+  margin-bottom: 8px;
+  color: #4b3b2b;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.clarify-body p {
+  margin: 0.3em 0;
+}
+.clarify-card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #e6cfaa;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #2e4053;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.clarify-card .primary {
+  margin-top: 8px;
+}
 .zm summary {
   cursor: pointer;
   font-size: 14px;

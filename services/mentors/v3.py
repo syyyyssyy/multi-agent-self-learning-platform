@@ -12,6 +12,7 @@ TASKS = {
     "review": """你是独立复核导师。原诊断仍缺证据，仅依据课程定义、原题和公开诊断，提出两种能被作答区分的可能原因及观察点，禁止直接解题。若缺少的是原题条件或原课材料，选择 clarify，否则选择 probe。返回 {"action":"probe或clarify二选一","title":"待核查问题","content":"两种假设与辨别依据，或需要补充的材料","reason":"复核理由"}。""",
     "route": """你是前台学伴，分析最新请求。只安排用户需要的教师，已有成果可复用。纯问答或索要已有结果可直接答复。guide 提取知识点，planner 排时间，tutor 写讲义，assessor 出题。没有要求练习就不要安排测评。返回 {"actions":["guide","planner","tutor","assessor"],"reason":"分工依据","content":"无需分派时的直接回答，有分派时留空"}。按需要删减 actions，可为空。""",
     "guide": """你是课程研究员。从原始资料提取1至5个可独立学习的知识点。每项用 source 填 material 中材料编号，用 quote_id 填该材料 excerpts 中支持本知识点的原句编号。不要自行抄写原文，不出题或安排时间。返回 {"concepts":[{"source":"I1","quote_id":"Q1","title":"知识点名","content":"解释与适用条件"}],"reason":"提取依据"}。示例编号应替换为实际编号。""",
+    "clarity": """你是讲解导师，负责一次可读性复核。逐条阅读导学刚写的知识点，站在第一次学这门课的学生角度判断：能否一眼读懂、是否先讲清人话、术语有没有解释、有没有长句或信息堆叠、是否有具体例子或对比、是否因过度压缩而跳跃。保持原意、适用条件和依据不变，不新增学科事实，不强行套固定模板，让表达自然。读得懂就 pass；读不懂就给出可直接替换的 title 和 content，只改需要改的条目。返回 {"verdict":"pass或revise","content":"面向学生的一句可读性说明，60字内","reason":"简要判断依据","concepts":[{"id":"N1","title":"改写后的标题","content":"改写后的正文"}]}；pass 时 concepts 可为空。id 必须是 concepts_to_review 中的编号。""",
     "planner": """你是规划师。给出可执行的学习安排，保留已完成学习，若有诊断则针对本次困难调整。按 minutes 总预算分配，禁止出具体题。返回 {"title":"计划名","content":"安排逻辑及变化","tasks":[{"title":"活动","content":"具体行动","minutes":3}],"reason":"依据"}。任务1至6项。""",
     "tutor": """你是教学设计师。围绕选定知识点提供可独立阅读的短讲义。给一个具体示范，诊断后要针对困难换例，不布置题目。返回 {"title":"讲义标题","content":"完整讲义","reason":"选例依据"}。""",
     "assessor": """你是独立测评师。依据知识点和测评目标独立设计一道新任务，避开历史题目。辨别任务需追问关键中间步骤。答案与评分标准只放在 rubric，面向学生仅给题干与提交要求。返回 {"kind":"QUIZ或PRACTICAL二选一","title":"练习标题","content":"题干","rubric":"正确解法及评分点","reason":"考查目标"}。""",
@@ -50,6 +51,7 @@ class Team:
         self.minutes=data.get("minutes")
         self.allow=data.get("allowTest",True) and not re.search(r"(?:不要|禁止|不用|别|无需|不再)(?:再)?(?:出|布置|安排|生成)(?:练习|新)?题",self.request["content"])
         self.single=data.get("role")
+        self.fixed=bool(data.get("baseline")) or data.get("strategy") in ("fixed","baseline","round_robin")
         self.rubric=data.get("rubric")
         self.out=[]
         self.log=[]
@@ -76,11 +78,12 @@ class Team:
         return [k for k,v in self.items.items() if v["kind"] in kinds]
 
     def choose(self,_chat):
-        return {"route":"companion","reply":"companion","report":"planner","review":"tutor","audit":"guide"}.get(self.queue[0],self.queue[0])
+        return {"route":"companion","reply":"companion","report":"planner","review":"tutor","audit":"guide","clarity":"tutor"}.get(self.queue[0],self.queue[0])
 
     def context(self,stage):
         kinds={
             "audit":("SOURCE","PLAN","TASK"),
+            "clarity":("CONCEPT",),
             "route":("SOURCE","CONCEPT","LESSON","PLAN","REPORT","REPLY","REQUEST"),
             "guide":("SOURCE",),"planner":("CONCEPT","PLAN","TASK","DIAGNOSIS","MASTERY"),
             "tutor":("SOURCE","CONCEPT","DIAGNOSIS","LESSON"),
@@ -103,6 +106,12 @@ class Team:
                for k in keys}
         ctx=dict(material=valid,minutes=self.minutes,allow_test=self.allow,verdict=self.verdict,
                  selected_concept=self.focus,request=self.request["content"])
+        if self.request["kind"] == "REQUEST" and self.request.get("refs"):
+            linked = set(self.request["refs"])
+            card = next((i for i in self.items.values()
+                         if i["key"] in linked and i["kind"] == "CLARIFY"), None)
+            if card:
+                ctx["clarification"] = {"question": card["content"], "answer": self.request["content"]}
         if self.answer and stage!="diagnostician":
             ctx["request"]="按诊断安排补学或推进；若证据不足请辨别，若重学则换情境验证"
         if stage=="diagnostician":
@@ -173,7 +182,7 @@ class Team:
             d=self.emit("DIAGNOSIS",role,string(obj,"title"),string(obj,"content"),[self.focus] if self.focus else [])
             if self.focus:
                 self.emit("MASTERY",role,self.items[self.focus]["title"],string(obj,"mastery"),[self.focus,d])
-            if not self.single:
+            if not self.single and not getattr(self,"fixed",False):
                 self.queue={"passed":["report"],"difficulty":["tutor","planner","assessor"],"ambiguous":["review"]}[self.verdict]
                 if not self.allow:
                     self.queue=[a for a in self.queue if a!="assessor"]
@@ -184,6 +193,11 @@ class Team:
             if obj["action"]=="revise":
                 check(not self.revision,"修订后仍有冲突，暂停发布")
                 self.revision=comment
+                if getattr(self,"fixed",False):
+                    # A fixed-order baseline must not preempt the predeclared schedule.
+                    self.emit("REVIEW",role,"计划核查（固定轮询未修订）",comment,
+                              latest("PLAN")+self.ids("SOURCE")[:20])
+                    return comment
                 plan_call=next(c for c in reversed(self.log) if c["stage"]=="planner" and "outputs" in c)
                 plan_call["withdrawn"]=len(plan_call.pop("outputs"))
                 for n in range(self.plan_start+1,len(self.out)+1):
@@ -196,9 +210,12 @@ class Team:
                           latest("PLAN")+self.ids("SOURCE")[:20])
         elif stage=="review":
             check(obj.get("action") in ("probe","clarify"),"复核需说明是否能用小测辨别")
-            self.emit("REVIEW",role,string(obj,"title"),string(obj,"content"),latest("DIAGNOSIS"))
-            if obj["action"]=="probe" and self.allow:
-                self.queue.insert(0,"assessor")
+            if obj["action"]=="clarify":
+                self.emit("CLARIFY",role,string(obj,"title"),string(obj,"content"),latest("DIAGNOSIS"))
+            else:
+                self.emit("REVIEW",role,string(obj,"title"),string(obj,"content"),latest("DIAGNOSIS"))
+                if self.allow and not getattr(self,"fixed",False):
+                    self.queue.insert(0,"assessor")
         elif stage=="reply":
             self.emit("REPLY",role,"智能学伴",string(obj,"content"),[k for k in self.items if k.startswith("N")])
         else:
@@ -219,7 +236,7 @@ class Team:
                 p=self.emit("PLAN",role,title,body,refs,minutes=total,replaces=self.items[old[0]]["key"] if old else None)
                 for t in tasks:
                     self.emit("TASK",role,string(t,"title"),string(t,"content"),[p],minutes=t["minutes"])
-                if not self.single and self.ids("SOURCE"):
+                if not self.single and self.ids("SOURCE") and not getattr(self,"fixed",False):
                     self.queue.insert(0,"audit")
             elif stage=="tutor":
                 self.emit("LESSON",role,title,body,refs)

@@ -72,6 +72,26 @@ class WorkspaceServiceTest {
                 new org.springframework.transaction.support.TransactionTemplate(tx),token,port);
     }
 
+    @Test void baselineAndModelCanCoexistWithoutLoggingKey() throws Exception {
+        var opt=json.readValue("""
+                {"provider":"qwen-plus","apiKey":"sample-test-secret","baseline":true}
+                """,WorkspaceTurns.Options.class);
+        assertThat(opt.provider()).isEqualTo("qwen-plus");
+        assertThat(opt.apiKey()).isEqualTo("sample-test-secret");
+        assertThat(opt.baseline()).isTrue();
+        assertThat(opt.toString()).doesNotContain("sample-test-secret");
+        assertThat(new WorkspaceTurns.Options(null,null,true).baseline()).isFalse();
+    }
+
+    @Test void clarificationReferencesOnlyTheOriginalCard() throws Exception {
+        add("req",Kind.REQUEST,Role.STUDENT);
+        add("card",Kind.CLARIFY,Role.TUTOR,"req");
+        mvc.perform(post(URL+"/submissions").contentType("application/json")
+                .content("{\"key\":\"info\",\"text\":\"more\",\"clarification\":\"card\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.item.refs[0]").value("card"));
+        assertThatThrownBy(()->add("bad",Kind.REQUEST,Role.STUDENT,"req")).isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test void failedBatchOrStaleSnapshotCannotPublish() throws Exception {
         var input=add("u",Kind.REQUEST,Role.STUDENT).item();
         var snapshot=service.list(10,1,null,false);

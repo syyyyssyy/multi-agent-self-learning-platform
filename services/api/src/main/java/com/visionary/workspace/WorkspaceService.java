@@ -100,7 +100,7 @@ public class WorkspaceService {
                             || !loc.segmentId().equals(i.location().segmentId()), "材料片段编号已存在");
                 }
             }
-            case REQUEST -> require(i.refs().isEmpty(), "请求只能由学生发起");
+            case REQUEST -> require(kinds.isEmpty() || kinds.equals(List.of(Kind.CLARIFY)), "补充信息必须关联有效澄清卡");
             case INDEX, CONCEPT -> require(kinds.contains(Kind.SOURCE), "知识点必须引用原材料");
             case ANSWER -> require(kinds.size()==1 && (kinds.contains(Kind.QUIZ) || kinds.contains(Kind.PRACTICAL)), "作答必须对应一道有效练习");
             case MASTERY -> require(kinds.contains(Kind.ANSWER) && kinds.contains(Kind.CONCEPT), "掌握记录必须关联知识点和实际作答");

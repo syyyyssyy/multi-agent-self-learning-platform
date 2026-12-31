@@ -363,7 +363,7 @@ async function ask(c, options, key = crypto.randomUUID()) {
     if (!c.items.some((i) => i.key === key)) {
       const { data } = await api.post(
         base(c) + "/submissions",
-        { key, text, exercise, hinted },
+        { key, text, exercise, hinted, clarification: options.clarification },
         { silent: true },
       );
       c.items.push(data.item);

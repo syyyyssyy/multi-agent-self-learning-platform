@@ -29,6 +29,7 @@ export const kinds = {
   MASTERY: "掌握情况",
   REPORT: "报告",
   REVIEW: "核查",
+  CLARIFY: "待补充",
   REPLY: "学伴",
   REQUEST: "提问",
 };
