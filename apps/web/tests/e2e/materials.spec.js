@@ -21,6 +21,19 @@ test("登录、解析、核对并在刷新后追溯原文", async ({ page }) => 
   await expect(page.getByText(/个片段/).first()).toBeVisible({ timeout: 90000 });
   await page.getByText("确认添加", { exact: true }).click();
   await page.getByText("开始学习", { exact: true }).click();
+  const chat = page.locator("#course-chat");
+  await expect(chat).toBeHidden();
+  await page.locator(".consult").click();
+  const question = chat.locator("textarea");
+  await question.fill("帮我理解这段");
+  await chat.getByText("导师群聊", {exact:true}).click();
+  await chat.getByLabel("收起对话侧栏").click();
+  await expect(chat).toBeHidden();
+  await page.locator(".consult").click();
+  await expect(question).toHaveValue("帮我理解这段");
+  await chat.getByText("学伴对话",{exact:true}).click();
+  await question.press("Escape");
+  await expect(chat).toBeHidden();
   const editor = page.getByLabel("核对片段");
   await expect(editor).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".evidence img")).toBeVisible({ timeout: 10000 });
@@ -46,6 +59,32 @@ test("登录、解析、核对并在刷新后追溯原文", async ({ page }) => 
     } else {
       await expect(page.locator(".evidence video")).toBeVisible({ timeout: 20000 });
       await expect(page.getByLabel("核对片段")).toBeVisible();
+      const video = page.locator(".evidence video");
+      await expect.poll(() => video.evaluate(v => v.readyState)).toBeGreaterThan(2);
+      const start = await video.getAttribute("src");
+      const next = page.getByLabel("下一片段");
+      if (await next.isEnabled()) {
+        await next.click();
+        await expect(video).toHaveAttribute("src", start);
+        await expect.poll(() => video.evaluate(v => v.seeking)).toBe(false);
+        await page.getByLabel("上一片段").click();
+        await expect.poll(() => video.evaluate(v => v.seeking)).toBe(false);
+      }
+      if (await page.getByText("播放本段", {exact:true}).isVisible()) {
+        await page.getByText("播放本段", {exact:true}).click();
+        const end = await page.locator(".original > strong").innerText();
+        const seconds = Number(end.split("–")[1].split(" ")[0]);
+        await expect.poll(() => video.evaluate(v => v.paused ? v.currentTime : -1), {timeout: 15000}).toBeCloseTo(seconds, 1);
+        const options = await page.getByLabel("选择原课片段").locator("option").evaluateAll(nodes =>
+          nodes.filter(o => o.textContent.includes("视频 ") && o.textContent.includes("–")).map(o => o.value));
+        if (options.length > 1) {
+          await page.getByLabel("选择原课片段").selectOption(options[1]);
+          const range = (await page.locator(".original > strong").innerText()).match(/[\d.]+/g).map(Number);
+          await expect.poll(() => video.evaluate(v => v.currentTime)).toBeCloseTo(range[0], 1);
+          await page.getByText("播放本段", {exact:true}).click();
+          await expect.poll(() => video.evaluate(v => v.paused ? v.currentTime : -1), {timeout: 20000}).toBeCloseTo(range[1],1);
+        }
+      }
     }
   }
 });
