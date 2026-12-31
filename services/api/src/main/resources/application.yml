@@ -108,8 +108,8 @@ spring:
   servlet:
     multipart:
       enabled: true
-      max-file-size: 20MB
-      max-request-size: 100MB
+      max-file-size: 100MB
+      max-request-size: 101MB
 
 # -----------------------------------------------------
 # 3. 阿里云 OSS 对象存储配置

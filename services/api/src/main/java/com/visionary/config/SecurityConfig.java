@@ -95,6 +95,7 @@ public class SecurityConfig {
                 
                 // ===== 需要正式用户认证的接口（hasRole USER） =====
                 // 用户资料管理（涉及个人信息修改）
+                .requestMatchers("/api/materials/**").hasRole("USER")
                 .requestMatchers("/api/users/me").hasRole("USER")
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .requestMatchers("/api/feedback/**").hasRole("USER")

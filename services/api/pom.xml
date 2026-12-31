@@ -355,26 +355,6 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- Curated, reviewable source material only. Keeping an explicit allow-list
-                 prevents the whole experimental knowledge base from leaking into releases. -->
-            <resource>
-                <directory>../ai_engine/knowledge_base/cleaned</directory>
-                <targetPath>knowledge/sources</targetPath>
-                <includes>
-                    <include>geometry-linear-algebraic-ops-662bab0495.md</include>
-                    <include>resnet-d49c38f445.md</include>
-                    <include>transformer-69941ec106.md</include>
-                    <include>pytorch_tutorial-7788cabaa0.md</include>
-                    <include>image-augmentation-11c79bee77.md</include>
-                    <include>batch-norm-50ebc779fa.md</include>
-                    <include>scaled_dot_product_attention_tutorial-c1ac4483a1.md</include>
-                    <include>self-attention-and-positional-encoding-fd7d121102.md</include>
-                    <include>vision-transformer-ef3ca0e5c3.md</include>
-                    <include>multiscale-object-detection-39898ee0a0.md</include>
-                    <include>semantic-segmentation-and-dataset-c1e8ca761f.md</include>
-                    <include>attention-scoring-functions-699032e270.md</include>
-                </includes>
-            </resource>
         </resources>
         <plugins>
             <plugin>

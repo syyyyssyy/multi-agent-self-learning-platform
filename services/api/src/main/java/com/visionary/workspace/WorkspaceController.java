@@ -35,6 +35,12 @@ public class WorkspaceController {
         return service.importMaterial(user(),session,input);
     }
 
+    public record Review(String text) {}
+    @PostMapping("/materials/{key}/review")
+    public Entry review(@PathVariable long session,@PathVariable String key,@RequestBody Review input) {
+        return service.review(user(),session,key,input.text());
+    }
+
     @PostMapping("/submissions")
     public Entry submit(@PathVariable long session,@RequestBody Submission input) {
         boolean answer=input.exercise()!=null;

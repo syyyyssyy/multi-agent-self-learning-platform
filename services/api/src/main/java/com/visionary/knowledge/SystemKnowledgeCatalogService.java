@@ -38,6 +38,12 @@ public class SystemKnowledgeCatalogService {
     @PostConstruct
     public void initialize() {
         this.catalog = readCatalog();
+        // A workspace installation accepts student uploads without a bundled library.
+        // Partial libraries still go through full validation.
+        if (catalog.items().stream().noneMatch(i -> new ClassPathResource(i.contentResource()).exists())) {
+            catalog = new SystemKnowledgeCatalog(catalog.version(), catalog.reviewStatus(), List.of());
+            return;
+        }
         validateCatalog(catalog);
     }
 

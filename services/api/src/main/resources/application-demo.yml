@@ -22,7 +22,7 @@ visionary:
     warmup-username: demo_student
     warmup-topic: 计算机视觉 - CNN 卷积、Padding/Stride 专题
   demo-scenario:
-    seed-on-startup: true
+    seed-on-startup: false
   agent:
     governance:
       max-revision-rounds: 2

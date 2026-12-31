@@ -3,6 +3,7 @@ import { ref, computed, watch, nextTick, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import { active, mentors, kinds, position, rounds, tasks } from "./courses";
 import { renderSimpleMarkdown } from "../utils/simpleMarkdown";
+import SourceEvidence from "./SourceEvidence.vue";
 import GroupFeed from "./GroupFeed.vue";
 import Art from "./Art.vue";
 import Ico from "./Ico.vue";
@@ -24,8 +25,16 @@ const lookup = (k) => c.value.items.find((i) => i.key === k);
 const role = ref(
   Object.hasOwn(mentors, route.query.role) ? route.query.role : "",
 );
+const pending = i => i.location?.evidence?.pending;
+const ready = computed(() => select("SOURCE").some(i => !pending(i)));
+function reviewed(key) {
+  show(select("SOURCE").find(pending) || lookup(key));
+}
+async function generate() {
+  if (await props.ask(c.value, c.value.initial)) delete c.value.initial;
+}
 const tab = ref(
-  props.page === "files"
+  props.page === "files" || c.value.initial || (select("SOURCE").some(pending) && !select("LESSON").length)
     ? "原课"
     : role.value === "diagnostician"
       ? "练习"
@@ -135,7 +144,7 @@ async function send(exercise) {
   const text = (
     exercise ? answers.value[exercise] || "" : message.value
   ).trim();
-  if (!text || props.busy) return;
+  if (!text || props.busy || (select("SOURCE").length && !ready.value)) return;
   const ok = await props.ask(c.value, {
     text,
     exercise,
@@ -376,13 +385,17 @@ const actionName = (key) =>
         </button>
       </div>
       <article ref="article" class="reader">
+        <p v-if="tab === '原课' && c.initial">
+          {{ c.initial.text }}
+          <button class="primary" :disabled="busy || !ready" @click="generate">用已确认资料开始学习</button>
+        </p>
         <div v-if="tabs[tab] && select(...tabs[tab]).length > 1" class="chips">
           <button
             v-for="i in select(...tabs[tab])"
             :class="{ sel: i === current }"
             @click="show(i)"
           >
-            {{ kinds[i.kind] }} {{ select(...tabs[tab]).indexOf(i) + 1 }}
+            {{ pending(i) ? "待核对" : kinds[i.kind] }} {{ select(...tabs[tab]).indexOf(i) + 1 }}
           </button>
         </div>
         <template v-if="current">
@@ -404,9 +417,8 @@ const actionName = (key) =>
             name="diagram"
             class="diagram"
           />
-          <div v-if="current.kind === 'SOURCE'" class="raw">
-            {{ current.content }}
-          </div>
+          <SourceEvidence v-if="current.kind === 'SOURCE'" :key="current.key"
+            :item="current" :course="c" :active="items.includes(current)" @reviewed="reviewed" />
           <div
             v-else
             class="copy"

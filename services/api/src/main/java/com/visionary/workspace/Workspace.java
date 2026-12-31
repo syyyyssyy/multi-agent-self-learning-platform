@@ -36,8 +36,15 @@ public final class Workspace {
         }
     }
 
+    public record Evidence(String filename, String contentSha256, String imagePath, Double confidence,
+                           String section, String model, String originalText, boolean pending, String reviewedAt) {}
     public record Location(String courseId, String sourceId, String segmentId, String media,
-                           String method, Integer page, Double startSeconds, Double endSeconds) {}
+                           String method, Integer page, Double startSeconds, Double endSeconds, Evidence evidence) {
+        public Location(String courseId,String sourceId,String segmentId,String media,String method,
+                        Integer page,Double startSeconds,Double endSeconds) {
+            this(courseId,sourceId,segmentId,media,method,page,startSeconds,endSeconds,null);
+        }
+    }
     public record Item(String key, Kind kind, Role role, String title, String content,
                        List<String> refs, String replaces, Location location, Integer minutes,
                        boolean hinted, String runId) {}

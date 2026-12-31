@@ -138,6 +138,23 @@ public class WorkspaceService {
         return result;
     }
 
+    @Transactional
+    public Entry review(long user,long session,String key,String corrected) {
+        owner(user,session,true);
+        var live=new LinkedHashMap<String,Entry>();
+        for (Entry entry:read(session,null,false)) live.put(entry.item().key(),entry);
+        require(live.containsKey(key) && MaterialImport.pending(live.get(key).item()),"片段不存在或已核对");
+        Item old=live.get(key).item();
+        Location l=old.location();
+        Evidence e=l.evidence();
+        var checked=new Evidence(e.filename(),e.contentSha256(),e.imagePath(),e.confidence(),
+                e.section(),e.model(),e.originalText(),false,java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MILLIS).toString());
+        var location=new Location(l.courseId(),l.sourceId(),l.segmentId(),l.media(),l.method(),
+                l.page(),l.startSeconds(),l.endSeconds(),checked);
+        return append(session,new Item("review_"+UUID.randomUUID(),Kind.SOURCE,Role.PLUGIN,old.title(),
+                corrected,List.of(),key,location,null,false,null),null,live);
+    }
+
     private Entry append(long session, Item item, String rubric, Map<String,Entry> live) {
         require(item!=null && present(item.key()), "缺少编号");
         var existing=db.query("SELECT public_json,teacher_rubric,invalidated_by FROM study_workspace_item WHERE session_id=? AND item_key=?",

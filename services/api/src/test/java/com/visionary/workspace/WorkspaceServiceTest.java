@@ -211,6 +211,21 @@ class WorkspaceServiceTest {
         assertThatThrownBy(()->add("stale",Kind.REPORT,Role.PLANNER,"D")).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test void reviewFrameBeforeTeaching() throws Exception {
+        String data="""
+            {"course_id":"c","source_id":"v","kind":"video","segments":[
+              {"segment_id":"f","text":"OCR","method":"ocr","start_s":2,"end_s":2,"review_status":"confirmed"}]}
+            """;
+        mvc.perform(post(URL+"/materials").contentType("application/json").content(data))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].item.location.evidence.pending").value(true));
+        String key=service.list(10,1,null,false).get(0).item().key();
+        mvc.perform(post(URL+"/materials/"+key+"/review").contentType("application/json").content("{\"text\":\"corrected\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.item.location.evidence.pending").value(false))
+                .andExpect(jsonPath("$.item.location.evidence.originalText").value("OCR"));
+        assertThat(service.list(10,1,null,false)).extracting(e->e.item().content()).containsExactly("corrected");
+        assertThatThrownBy(()->service.review(10,1,key,"again")).isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test void pluginAndFallback() throws Exception {
         String data="{\"course_id\":\"c\",\"source_id\":\"v\",\"kind\":\"video\",\"segments\":["
                 +"{\"segment_id\":\"p1\",\"text\":\"a\",\"start_s\":0,\"end_s\":10},"

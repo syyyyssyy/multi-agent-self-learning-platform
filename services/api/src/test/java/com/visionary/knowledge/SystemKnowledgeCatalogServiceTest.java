@@ -11,7 +11,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SystemKnowledgeCatalogServiceTest {
 
     @Test
-    void curatedCatalogHasRequiredMixSourcesAndSubstantialContent() {
+    void uploadedCoursesDoNotRequireABundledLibrary() {
+        var service = new SystemKnowledgeCatalogService(new ObjectMapper());
+        service.initialize();
+        if (service.list().isEmpty()) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.get("unknown"))
+                    .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        } else {
+            curatedCatalogHasRequiredMixSourcesAndSubstantialContent();
+        }
+    }
+
+    private void curatedCatalogHasRequiredMixSourcesAndSubstantialContent() {
         SystemKnowledgeCatalogService service = new SystemKnowledgeCatalogService(new ObjectMapper());
 
         service.initialize();

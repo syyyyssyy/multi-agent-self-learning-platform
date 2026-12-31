@@ -65,7 +65,9 @@ export function rounds(c) {
 export function position(i) {
   const l = i.location;
   if (!l) return "";
-  if (l.page) return "PPT 第 " + l.page + " 页";
+  if (l.page) return (l.media === "pdf" ? "PDF 第 " : "PPT 第 ") + l.page + " 页";
+  if (l.media === "image") return "图片";
+  if (l.startSeconds != null && l.startSeconds === l.endSeconds) return "画面 " + l.startSeconds + " 秒";
   if (l.startSeconds != null)
     return "视频 " + l.startSeconds + "–" + l.endSeconds + " 秒";
   return l.media === "video"
@@ -90,7 +92,7 @@ export function parseSource(text, name = "课程摘录") {
     if (
       !m.course_id ||
       !m.source_id ||
-      !["text", "pptx", "video"].includes(m.kind) ||
+      !["text", "pptx", "ppt", "pdf", "image", "video"].includes(m.kind) ||
       !m.segments?.length ||
       !m.segments.every((s) => s.segment_id && s.text?.trim())
     )

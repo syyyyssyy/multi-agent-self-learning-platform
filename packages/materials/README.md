@@ -4,12 +4,12 @@
 
 ## 安装
 
-需要 Python 3.11 或更新版本。在仓库根目录执行。
+需要 Python 3.11 或更新版本。从仓库根目录进入 `packages/materials` 后执行。以下命令都在该目录运行。
 
 ```powershell
 python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -e ".[video,slides,vision,test]"
+& $py -m pip install -e ".[video,slides,pdf,vision,test]"
 & $py -m pytest -q
 ```
 
@@ -19,20 +19,20 @@ MP4 使用 PyAV 解码，并通过 Faster-Whisper 在本机 CPU 上做中文转�
 
 ## 浏览器试用
 
-安装完整依赖后，在仓库根目录运行。服务只监听本机。
+安装完整依赖后，在 `packages/materials` 运行。服务只监听本机。
 
 ```powershell
-& $py -m examples.web_demo
+& $py -m examples.web_demo --port 8877
 ```
 
-打开 [本地试用页面](http://127.0.0.1:8765/)，点击「运行示例课件」体验原生文字和图片 OCR，或拖入自己的课件、PDF、截图或 MP4。点击结果里的「查看画面」或「跳到视频」可以核对来源，也可以导出证据 JSON。单个文件最大 100 MB。导出的 JSON 保留图片引用，浏览器里的图片预览由本次服务临时保存。
+打开 [本地试用页面](http://127.0.0.1:8877/)，点击「运行示例课件」体验原生文字和图片 OCR，或拖入自己的课件、PDF、截图或 MP4。点击结果里的「查看画面」或「跳到视频」可以核对来源，也可以导出证据 JSON。单个文件最大 100 MB。导出的 JSON 保留图片引用，浏览器里的图片预览由本次服务临时保存。
 
 可用 `--port` 更换端口，使用 `--model` 指定本地 Whisper 目录，或用 `--soffice` 指定 LibreOffice 可执行文件。要在试用页显示「生成视觉描述」选项，启动时传入下节的 `--vision-model` 参数。
 
 ## 启用本地视觉语义理解
 
 ```powershell
-& $py -m pip install -e ".[video,slides,vision,semantic,test]"
+& $py -m pip install -e ".[video,slides,pdf,vision,semantic,test]"
 & ".\.venv\Scripts\hf.exe" download HuggingFaceTB/SmolVLM-256M-Instruct --include "*.json" "*.jinja" "*.safetensors" --local-dir outputs/smolvlm-256m
 & $py -m examples.web_demo --vision-model outputs/smolvlm-256m
 ```
@@ -43,7 +43,7 @@ MP4 使用 PyAV 解码，并通过 Faster-Whisper 在本机 CPU 上做中文转�
 
 ## 使用智谱 GLM-4.6V-Flash
 
-装好 `.[video,slides,vision]` 后，在 PowerShell 7 中运行以下命令。在提示中输入智谱开放平台 API Key，密钥保存在当前终端的环境变量中。智谱接入复用 Python 标准库，使用现有的 OCR 和抽帧环境即可。
+装好 `.[video,slides,pdf,vision]` 后，在 PowerShell 7 中运行以下命令。在提示中输入智谱开放平台 API Key，密钥保存在当前终端的环境变量中。智谱接入复用 Python 标准库，使用现有的 OCR 和抽帧环境即可。
 
 ```powershell
 $env:ZHIPUAI_API_KEY = Read-Host -MaskInput "智谱 API Key"

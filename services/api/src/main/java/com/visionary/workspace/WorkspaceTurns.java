@@ -74,7 +74,22 @@ public class WorkspaceTurns {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"此事件已经处理，请读取工作台");
         var body=json.createObjectNode().put("event",event).put("role",options.role())
                 .put("minutes",options.minutes()).put("allowTest",!Boolean.FALSE.equals(options.allowTest()));
-        body.set("items",json.valueToTree(snapshot.stream().map(Entry::item).toList()));
+        var items=body.putArray("items");
+        boolean anySource=false,usable=false;
+        for (Entry entry:snapshot) {
+            var item=entry.item();
+            if(item.kind()==Kind.SOURCE) {
+                anySource=true;
+                if(MaterialImport.pending(item)) continue;
+                usable=true;
+            }
+            if(item.kind()==Kind.DECISION) continue;
+            com.fasterxml.jackson.databind.node.ObjectNode row=json.valueToTree(item);
+            // The original (possibly incorrect) transcript must not leak via metadata.
+            if(row.get("location") instanceof com.fasterxml.jackson.databind.node.ObjectNode loc) loc.remove("evidence");
+            items.add(row);
+        }
+        require(!anySource||usable,"请先核对至少一条课程材料");
         if (input.kind()==Kind.ANSWER)
             body.put("rubric",workspace.gradingKey(user,session,Role.DIAGNOSTICIAN,input.refs().get(0)));
         var key=new Turn(user,session,event);

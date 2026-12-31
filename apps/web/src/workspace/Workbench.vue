@@ -204,24 +204,65 @@ watch(
   },
   { immediate: true },
 );
+const extra = ref({ text: "", name: "" });
+const material = computed(() => room.value ? extra.value : draft.value);
+const parsing = ref(false);
+const parseError = ref("");
+const preview = computed(() => {
+  if (!material.value.text.trim().startsWith("{")) return null;
+  try { return JSON.parse(material.value.text); } catch { return null; }
+});
 async function attach(e) {
   const file = e.target.files[0];
   if (!file) return;
-  draft.value.text = await file.text();
-  draft.value.name = file.name;
   e.target.value = "";
-}
-function saveMaterial() {
+  parseError.value = "";
+  parsing.value = true;
   try {
-    parseSource(draft.value.text, draft.value.name || undefined);
+    material.value.text = "";
+    material.value.name = "";
+    if (/\.(txt|md|json)$/i.test(file.name)) {
+      material.value.text = await file.text();
+    } else {
+      if (!auth.isRegistered) throw Error("请登录后再上传原始文件");
+      if (file.size > 100 * 1024 ** 2) throw Error("请上传 100 MB 以内的文件");
+      const body = new FormData();
+      body.append("file", file);
+      const { data } = await api.post("/materials/parse", body, {
+        timeout: 610000, silent: true, headers: { "Content-Type": "multipart/form-data" },
+      });
+      if (!data?.segments?.length) throw Error("未识别到文字，请检查文件或补充文本");
+      material.value.text = JSON.stringify(data);
+    }
+    material.value.name = file.name;
+  } catch (err) {
+    parseError.value = err.response?.data?.message || err.message;
+  } finally { parsing.value = false; }
+}
+async function saveMaterial() {
+  parseError.value = "";
+  try {
+    const source = parseSource(material.value.text, material.value.name || undefined);
+    if (room.value) {
+      parsing.value = true;
+      const c = current.value;
+      const courseId = active(c).find(i => i.kind === "SOURCE")?.location?.courseId;
+      if (courseId && source.course_id === "workspace") source.course_id = courseId;
+      if (courseId && courseId !== source.course_id) throw Error("JSON 课程编号与当前课程不同");
+      const { data } = await api.post(base(c) + "/materials", source, { silent: true });
+      await refresh(c);
+      const item = data.find(e => e.item.location?.evidence?.pending) || data[0];
+      await go("room", c, item.item);
+      extra.value = { text: "", name: "" };
+    }
     modal.value = "";
     error.value = "";
   } catch (e) {
-    error.value = e.message;
-  }
+    parseError.value = e.response?.data?.message || e.message;
+  } finally { parsing.value = false; }
 }
 async function start() {
-  if (busy.value) return;
+  if (busy.value || parsing.value) return;
   const d = draft.value;
   if (!d.text.trim()) {
     modal.value = "material";
@@ -254,9 +295,10 @@ async function start() {
     const options = { text, minutes: d.minutes, role: d.role };
     sessionStorage.removeItem("zmDraft");
     draft.value = { goal: "", text: "", name: "", minutes: 15, role: "" };
+    if (c.items.some(i => i.location?.evidence?.pending)) c.initial = options;
     await go("room", c);
     busy.value = "";
-    await ask(c, options);
+    if (!c.initial) await ask(c, options);
   } catch (e) {
     failure(e);
   } finally {
@@ -364,6 +406,8 @@ async function ask(c, options, key = crypto.randomUUID()) {
         <template v-if="room"
           ><button @click="go('courses')"><Ico name="back" />我的课程</button>
           <strong>{{ page === "room" ? "" : nav[page][0] }}</strong>
+          <button v-if="!current.sample && auth.isRegistered" :disabled="!!busy"
+            @click="parseError = ''; modal = 'material'">追加资料</button>
           <select
             aria-label="当前课程"
             :value="current.id"
@@ -537,9 +581,9 @@ async function ask(c, options, key = crypto.randomUUID()) {
         ></template>
       </div>
     </main>
-    <div v-if="modal" class="zm-shade" @click.self="modal = ''">
+    <div v-if="modal" class="zm-shade" @click.self="!parsing && (modal = '')">
       <section role="dialog" aria-modal="true">
-        <button class="dismiss" aria-label="关闭" @click="modal = ''">
+        <button class="dismiss" :disabled="parsing" aria-label="关闭" @click="modal = ''">
           <Ico name="close" />
         </button>
         <template v-if="modal === 'account'"
@@ -550,28 +594,36 @@ async function ask(c, options, key = crypto.randomUUID()) {
         <template v-if="modal === 'material'"
           ><h2>添加课程资料</h2>
           <p>
-            粘贴课程原文，或导入 TXT、Markdown。视频和 PPT
-            请先用多模态插件解析，再导入 JSON 保留时间和页码。
+            可粘贴文本或导入 TXT、Markdown、插件 JSON。登录后支持 MP4、PPT、PPTX、PDF 和图片，单个文件最多 100 MB。
           </p>
           <input
             type="file"
-            accept=".txt,.md,.json"
+            accept=".txt,.md,.json,.mp4,.ppt,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff"
+            :disabled="parsing"
             @change="attach"
-          /><textarea
+          />
+          <p v-if="parsing" role="status">正在解析资料，请稍候…</p>
+          <p v-if="parseError" role="alert">{{ parseError }}</p>
+          <div v-if="preview?.segments?.length && material.name">
+            {{ material.name }} · {{ preview.segments.length }} 个片段
+            <p v-for="issue in preview.issues">{{ issue.message || issue }}</p>
+          </div>
+          <textarea v-else :disabled="parsing"
             rows="8"
-            v-model="draft.text"
+            v-model="material.text"
             placeholder="在这里粘贴资料…"
           />
           <div class="bar">
             <button
-              @click="
-                draft.text = '';
-                draft.name = '';
+              :disabled="parsing" @click="
+                material.text = '';
+                material.name = '';
+                parseError = '';
                 modal = '';
               "
             >
               移除资料</button
-            ><button class="primary" @click="saveMaterial">确认添加</button>
+            ><button :disabled="parsing || !!parseError && !material.text" class="primary" @click="saveMaterial">{{ room ? "添加到当前课程" : "确认添加" }}</button>
           </div></template
         >
         <template v-if="modal === 'login'"
