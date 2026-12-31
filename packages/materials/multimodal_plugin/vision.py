@@ -1,5 +1,7 @@
 """Persist citable image assets and separate OCR from semantic descriptions."""
 
+import logging
+from time import perf_counter
 from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
@@ -119,6 +121,7 @@ class VisualEvidence:
 
         found = []
         location = dict(page=context.page, at_s=context.at_s, image_path=image_path)
+        started = perf_counter()
         try:
             rows = recognize_text(png)
         except Exception:
@@ -127,7 +130,9 @@ class VisualEvidence:
             if not rows:
                 self.issues.append(ParseIssue(code="ocr_no_text", **location))
             found.extend(("ocr", row) for row in rows)
-        if self.analyzer is not None:
+        after_ocr = perf_counter()
+        attempted = self.analyzer is not None
+        if attempted:
             try:
                 description = self.analyzer(png, context)
                 if description is not None and not isinstance(description, Recognition):
@@ -136,6 +141,9 @@ class VisualEvidence:
                     )
             except VisualAnalysisError as exc:
                 self.issues.append(ParseIssue(code=exc.code, **location))
+                # A rejected key or exhausted quota affects the entire document.
+                if exc.code in ("visual_auth_failed", "visual_rate_limited"):
+                    self.analyzer = None
             except Exception:
                 self.issues.append(ParseIssue(code="visual_failed", **location))
             else:
@@ -145,4 +153,8 @@ class VisualEvidence:
                     )
                 else:
                     found.append(("visual", description))
+        logging.getLogger("materials.vision").info(
+            "image scope=%s page=%s ocr_ms=%d semantic=%s semantic_ms=%d",
+            context.scope, context.page, (after_ocr-started)*1000, attempted,
+            (perf_counter()-after_ocr)*1000)
         return image_path, found

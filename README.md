@@ -35,7 +35,7 @@ $env:JAVA_HOME = Split-Path -Parent (Split-Path -Parent (Get-Command javac.exe).
 .\mvnw.cmd -f services/api/pom.xml "-Dtest=Workspace*Test,SystemKnowledgeCatalogServiceTest" package
 ```
 
-在当前终端配置 `ECNU_CHAT_API_KEY`，默认模型为 `ecnu-plus`。已有系统环境变量时重新打开终端即可。也可同时设置 `STUDY_BASE_URL`、`STUDY_API_KEY` 和 `STUDY_MODEL` 指向兼容服务。
+可在当前终端配置 `ECNU_CHAT_API_KEY`，默认模型为 `ecnu-plus`。已有系统环境变量时重新打开终端即可。也可同时设置 `STUDY_BASE_URL`、`STUDY_API_KEY` 和 `STUDY_MODEL` 指向兼容服务。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
@@ -46,6 +46,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -Command ". ./scripts/local.ps1; docker compose -f infra/compose.yaml down"
 ```
+
+## 模型设置与 PDF 性能
+
+登录后点击顶栏「模型设置」。生成式 Agent 可用系统默认配置，或单独选择 ChatECNU、智谱、阿里云百炼并输入对应密钥。多模态 Agent 默认使用本地识别。选择智谱 GLM-4.6V-Flash 或百炼 Qwen-VL-Plus 时需要另填视觉密钥，图像将发送至对应服务。百炼使用北京地域接口。语音仍由本地 Whisper 转写。应用设置只影响后续请求，不会自动重新解析已有课程。
+
+密钥仅在当前页面内存中保留，刷新、退出或点击「清除并恢复默认」后需重新填写。密钥随相应请求发往本机业务后端，解析子进程从标准输入读取视觉配置，导师服务在单次讨论内读取生成配置。请勿在非本机的明文 HTTP 环境填写密钥。
+
+PDF 默认提取文字层。达到 40 个非空白字符的页面跳过渲染和 OCR，也不会发送给视觉模型。扫描页、稀疏文字页仍走图像流程。含图表、公式或质量差的隐藏文字层时，在选择文件前勾选「逐页识别图表」。云端鉴权失败或限流后，本次文件剩余页面继续使用本地能力。大文件逐页识别仍可能超时。
+
+运行启动脚本时，在 `.runtime/api.log` 搜索 `parse start` 和 `parse end` 查看总时间，在 `.runtime/api.err.log` 搜索 `pdf page` 和 `ocr_ms` 查看各页文字提取、图像处理、OCR 和视觉描述耗时。计时不包含后续导师生成。
 
 ## 材料接口与边界
 

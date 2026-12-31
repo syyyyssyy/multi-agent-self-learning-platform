@@ -3,14 +3,27 @@ import asyncio
 import json
 import os
 from threading import Lock
+from contextvars import ContextVar
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
 ECNU_BASE = "https://chat.ecnu.edu.cn/open/api/v1"
 _serial = Lock()
+generation = ContextVar("generation", default=None)
+PROVIDERS = {
+    "ecnu-plus": ECNU_BASE, "ecnu-max": ECNU_BASE,
+    "qwen-plus": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "glm-4-flash": "https://open.bigmodel.cn/api/paas/v4",
+}
 
 
 def settings():
+    selected = generation.get()
+    if selected is not None:
+        model, key = selected["provider"], selected["key"]
+        if model not in PROVIDERS or not key or not key.isascii() or not key.isprintable():
+            raise ValueError("请检查生成模型配置")
+        return PROVIDERS[model], model, key
     base = os.getenv("STUDY_BASE_URL", ECNU_BASE).strip().rstrip("/")
     model = os.getenv("STUDY_MODEL", "").strip()
     key = os.getenv("STUDY_API_KEY", "").strip()
@@ -46,9 +59,10 @@ def request(system, context):
         {"role": "system", "content": system},
         {"role": "user", "content": json.dumps(context, ensure_ascii=False)}
     ]}
-    if base == ECNU_BASE:
+    if base == ECNU_BASE or generation.get() is not None:
         payload["response_format"] = {"type": "json_object"}
         payload["max_tokens"] = 1600
+    if base == ECNU_BASE:
         payload["thinking"] = {"type": "disabled"}
     req = Request(base + "/chat/completions", json.dumps(payload).encode(),
                   {"Authorization": "Bearer " + key, "Content-Type": "application/json"})

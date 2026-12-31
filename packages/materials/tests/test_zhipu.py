@@ -49,3 +49,16 @@ def test_glm_flash_request_and_error_keep_ocr(monkeypatch, tmp_path):
     assert [method for method, _ in rows] == ["ocr"]
     assert evidence.issues[-1].code == "visual_rate_limited"
     assert evidence.issues[-1].page == 2
+
+
+def test_qwen_uses_its_own_endpoint_and_key(monkeypatch):
+    analyzer = GLMFlashAnalyzer("image-key", provider="qwen")
+    def send(request, timeout):
+        assert request.full_url == "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        assert request.get_header("Authorization") == "Bearer image-key"
+        body = json.loads(request.data)
+        assert body["messages"][0]["content"][0]["image_url"]["url"].startswith("data:image/png;base64,")
+        assert "thinking" not in body
+        return BytesIO(b'{"choices":[{"message":{"content":"diagram"}}]}')
+    monkeypatch.setattr(analyzer._opener, "open", send)
+    assert analyzer(b"png", None).model == "qwen-vl-plus"

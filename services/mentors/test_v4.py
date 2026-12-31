@@ -59,3 +59,22 @@ class DiscussionTests(IsolatedAsyncioTestCase):
         result=await Discussion(dict(items=[SOURCE,CONCEPT,USER],event="u"),fake).run()
         self.assertEqual(calls,3)
         self.assertEqual(result["calls"][1]["message"],"依据选型条件")
+
+
+class ModelScopeTests(IsolatedAsyncioTestCase):
+    async def test_private_settings_removed_before_dispatch_and_reset_on_failure(self):
+        from unittest.mock import patch
+        import asyncio, model, v3_api
+        from fastapi import HTTPException
+        observed = []
+        class Probe:
+            def __init__(self, payload, **kwargs):
+                observed.append(set(payload))
+            async def run(self):
+                observed.append(await asyncio.to_thread(model.settings))
+                raise ValueError("test failure")
+        with patch.dict("os.environ", {"WORKSPACE_AGENT_TOKEN": "test"}), patch.object(v3_api, "Discussion", Probe):
+            with self.assertRaises(HTTPException):
+                await v3_api.discuss({"ticket":"t", "generation":{"provider":"qwen-plus","key":"test-key"}}, "test")
+        self.assertEqual(observed, [{"ticket"}, (model.PROVIDERS["qwen-plus"],"qwen-plus","test-key")])
+        self.assertIsNone(model.generation.get())

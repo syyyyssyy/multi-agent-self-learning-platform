@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $mentors = (Resolve-Path services/mentors/.venv/Scripts/python.exe).Path
 $jar = (Resolve-Path services/api/target/*-SNAPSHOT.jar).Path
 if (!(Test-Path $env:MATERIAL_PYTHON)) { throw 'Install parser dependencies first.' }
-if (!$env:ECNU_CHAT_API_KEY -and !$env:STUDY_API_KEY) { throw 'Set ECNU_CHAT_API_KEY first.' }
+if (!$env:ECNU_CHAT_API_KEY -and !$env:STUDY_API_KEY) { Write-Warning 'Choose a generation model and enter an API key in the workspace before using mentors.' }
 foreach ($port in 8080,8765,5173) {
     if ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains $port) {
         throw "Port $port is already in use."

@@ -78,3 +78,22 @@ def test_pdf_native_text_and_scan_with_page_previews(tmp_path, monkeypatch):
     )
     usable = prepare_course_evidence([result])["usable_evidence"]
     assert [record["text"] for record in usable] == ["Course notes"]
+
+
+def test_fast_mode_uses_ocr_only_for_sparse_pages(tmp_path, monkeypatch):
+    pytest.importorskip("pypdfium2")
+    pytest.importorskip("PIL.Image")
+    path = tmp_path / "pages.pdf"
+    native_pdf(path)
+    from multimodal_plugin.workspace import parse_upload
+    calls = []
+    monkeypatch.setattr("multimodal_plugin.vision.recognize_text",
+                        lambda png: calls.append(1) or (Recognition(text="scan"),))
+    monkeypatch.setattr("multimodal_plugin.parser.extract_page_text", lambda *args: "文" * 40)
+    assert parse_upload(path, tmp_path)["segments"][0]["page"] == 1
+    assert not calls
+    parse_upload(path, tmp_path, {"fullPdf": True})
+    assert len(calls) == 1
+    monkeypatch.setattr("multimodal_plugin.parser.extract_page_text", lambda *args: "")
+    assert parse_upload(path, tmp_path)["segments"][0]["review_status"] == "needs_review"
+    assert len(calls) == 2
