@@ -24,6 +24,7 @@ def parse_upload(path: Path, assets: Path, config=None) -> dict:
         asset_dir=assets,
         visual_analyzer=analyzer,
         pdf_fast=not config.get("fullPdf", False),
+        fast_video=True,
         soffice=Path(os.environ["SOFFICE"]) if os.getenv("SOFFICE") else None,
     )
     source = parser.parse(course_id="workspace", source_id="file-" + uuid4().hex, path=path)

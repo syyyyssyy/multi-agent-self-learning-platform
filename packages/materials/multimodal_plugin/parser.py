@@ -1,5 +1,6 @@
 """Python entry point shared by CLI and platform adapters."""
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
 from hashlib import file_digest, sha256
 from pathlib import Path
@@ -59,6 +60,7 @@ class MultimodalParser:
         soffice: Path | None = None,
         render_slides: bool = False,
         frame_count: int = 6,
+        fast_video: bool = False,
         pdf_fast: bool = False,
     ):
         if not 1 <= frame_count <= 24:
@@ -71,6 +73,7 @@ class MultimodalParser:
         self.soffice = Path(soffice) if soffice is not None else None
         self.render_slides = render_slides
         self.frame_count = frame_count
+        self.fast_video = fast_video
         self.pdf_fast = pdf_fast
 
     def parse(self, *, course_id: str, source_id: str, path: Path) -> dict:
@@ -310,47 +313,27 @@ class MultimodalParser:
         images = []
         segments = []
         duration = None
-        try:
-            duration, speech = transcribe(path, self.whisper_model)
-            segments.extend(speech)
-        except Exception:
-            if vision is None:
-                raise
-            issues.append(ParseIssue(code="asr_unavailable"))
+        with ExitStack() as stack:
+            pending = None
+            if self.fast_video and vision is not None:
+                worker = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+                pending = worker.submit(transcribe, path, self.whisper_model)
+            if vision is not None:
+                duration, visual, images = self._video_frames(path, fields, vision)
+                segments.extend(visual)
+            try:
+                audio_duration, speech = (
+                    pending.result() if pending is not None
+                    else transcribe(path, self.whisper_model)
+                )
+                duration = audio_duration
+                # Preserve ASR priority if an image and speech share a timestamp.
+                segments = [*speech, *segments]
+            except Exception:
+                if vision is None:
+                    raise
+                issues.append(ParseIssue(code="asr_unavailable"))
 
-        if vision is not None:
-            with closing(sample_frames(path, self.frame_count)) as frames:
-                index = 0
-                while True:
-                    try:
-                        frame = next(frames, None)
-                    except (OSError, ValueError, RuntimeError):
-                        if duration is None:
-                            raise
-                        issues.append(ParseIssue(code="video_frames_unavailable"))
-                        break
-                    if frame is None:
-                        if index == 0:
-                            issues.append(ParseIssue(code="video_no_frames"))
-                        break
-                    duration, at_s, png = frame
-                    index += 1
-                    context = ImageContext(
-                        fields["course_id"], fields["source_id"], "frame", at_s=at_s
-                    )
-                    image_path, rows = vision.analyze(png, context)
-                    images.append(FrameAsset(image_path=image_path, at_s=at_s))
-                    segments.extend(
-                        FrameSegment(
-                            segment_id=f"f{index:03d}-{method}-{row_index:03d}",
-                            method=method,
-                            image_path=image_path,
-                            start_s=at_s,
-                            end_s=at_s,
-                            **row.model_dump(),
-                        )
-                        for row_index, (method, row) in enumerate(rows, 1)
-                    )
         if not segments:
             raise NoEvidenceError(
                 "No citable speech, text or visual description could be extracted from the video.",
@@ -367,3 +350,40 @@ class MultimodalParser:
             images=images,
             issues=issues,
         )
+
+    def _video_frames(self, path, fields, vision):
+        images = []
+        segments = []
+        duration = None
+        issues = vision.issues
+        with closing(sample_frames(path, self.frame_count)) as frames:
+            index = 0
+            while True:
+                try:
+                    frame = next(frames, None)
+                except (OSError, ValueError, RuntimeError):
+                    issues.append(ParseIssue(code="video_frames_unavailable"))
+                    break
+                if frame is None:
+                    if index == 0:
+                        issues.append(ParseIssue(code="video_no_frames"))
+                    break
+                duration, at_s, png = frame
+                index += 1
+                context = ImageContext(
+                    fields["course_id"], fields["source_id"], "frame", at_s=at_s
+                )
+                image_path, rows = vision.analyze(png, context)
+                images.append(FrameAsset(image_path=image_path, at_s=at_s))
+                segments.extend(
+                    FrameSegment(
+                        segment_id=f"f{index:03d}-{method}-{row_index:03d}",
+                        method=method,
+                        image_path=image_path,
+                        start_s=at_s,
+                        end_s=at_s,
+                        **row.model_dump(),
+                    )
+                    for row_index, (method, row) in enumerate(rows, 1)
+                )
+        return duration, segments, images

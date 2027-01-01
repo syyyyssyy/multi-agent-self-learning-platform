@@ -1,13 +1,18 @@
 <script setup>
-import { ref, computed, watch, onUnmounted } from "vue";
+import { ref, reactive, computed, watch, onUnmounted } from "vue";
 import api from "../api";
 import { base, refresh } from "./courses";
 
-const props = defineProps(["item", "course", "active"]);
-const emit = defineEmits(["reviewed"]);
+const props = defineProps(["item", "course", "active", "seekRevision"]);
+const emit = defineEmits(["reviewed", "playback-time"]);
 const loc = computed(() => props.item.location || {});
 const evidence = computed(() => loc.value.evidence || {});
-const text = ref(""), error = ref(""), saving = ref(false);
+const error = ref(""), saving = ref(false);
+const drafts = reactive(new Map());
+const text = computed({
+  get: () => drafts.get(props.item.key) ?? props.item.content,
+  set: value => drafts.set(props.item.key, value),
+});
 function asset(file) {
   const url = ref(""), missing = ref(false);
   watch(file, async (name, _, cleanup) => {
@@ -42,7 +47,7 @@ function ready() {
   playable.value = !player.value.seeking && player.value.readyState >= 2;
 }
 const bounded = computed(() => loc.value.startSeconds != null && loc.value.endSeconds > loc.value.startSeconds);
-let stopAt = null;
+let stopAt = null, seekTarget = null;
 function seek() {
   stopAt = null;
   if (player.value?.readyState) {
@@ -50,7 +55,7 @@ function seek() {
     const start = loc.value.startSeconds || 0;
     if (Math.abs(player.value.currentTime - start) > 0.01) {
       playable.value = false;
-      player.value.currentTime = start;
+      setTime(start);
     }
   }
 }
@@ -60,18 +65,36 @@ async function replay() {
   if (bounded.value) stopAt = loc.value.endSeconds;
   try { await player.value.play(); } catch { error.value = "无法播放，请检查浏览器是否支持此视频编码。"; }
 }
-function checkEnd() {
-  if (stopAt != null && player.value.currentTime >= stopAt) {
-    player.value.pause();
-    player.value.currentTime = stopAt;
-    stopAt = null;
-  }
+function setTime(time) {
+  seekTarget = time;
+  player.value.currentTime = time;
 }
-watch(() => props.item.key, () => {
-  text.value = props.item.content;
-  error.value = "";
-  seek();
-}, { immediate:true });
+function seeking() {
+  playable.value = false;
+  if (seekTarget != null && Math.abs(player.value.currentTime - seekTarget) < 0.05) return;
+  seekTarget = null;
+  stopAt = null;
+}
+function seeked() {
+  ready();
+  if (seekTarget == null) updatePlayback();
+  seekTarget = null;
+}
+function updatePlayback() {
+  const p = player.value;
+  if (!p || p.seeking || seekTarget != null) return;
+  if (stopAt != null) {
+    if (p.currentTime >= stopAt) {
+      p.pause();
+      if (Math.abs(p.currentTime - stopAt) > 0.01) setTime(stopAt);
+      stopAt = null;
+    }
+    return;
+  }
+  emit("playback-time", p.currentTime);
+}
+watch(() => props.item.key, () => { error.value = ""; });
+watch(() => props.seekRevision, seek, { flush: "post" });
 onUnmounted(() => player.value?.pause());
 async function review() {
   saving.value = true;
@@ -80,6 +103,7 @@ async function review() {
     const { data } = await api.post(base(props.course) + "/materials/" + props.item.key + "/review",
       { text: text.value.trim() }, { silent: true });
     await refresh(props.course);
+    drafts.delete(key);
     if (props.item.key === key) emit("reviewed", data.item.key);
   } catch (e) {
     error.value = e.response?.data?.message || "核对未完成，请刷新检查";
@@ -90,7 +114,7 @@ async function review() {
 <template>
   <section class="evidence">
     <video v-if="video" ref="player" controls playsinline preload="auto" :src="video" @loadedmetadata="loaded"
-      @seeking="playable = false" @seeked="ready" @canplay="ready" @timeupdate="checkEnd"
+      @seeking="seeking" @seeked="seeked" @canplay="ready" @timeupdate="updatePlayback" @play="updatePlayback"
       @error="error = '视频解码失败，可继续阅读文字。'" />
     <small v-if="audioOnly">浏览器只识别到音频。建议上传 H.264 视频和 AAC 音频的 MP4。</small>
     <button v-if="video && loc.startSeconds != null" class="outline" :disabled="!playable" @click="replay">

@@ -224,6 +224,8 @@ const issues = {
 const extra = ref({ text: "", name: "" });
 const material = computed(() => room.value ? extra.value : draft.value);
 const parsing = ref(false);
+const selectedFileName = ref("");
+const materialPicker = ref(null);
 const parseError = ref("");
 const preview = computed(() => {
   if (!material.value.text.trim().startsWith("{")) return null;
@@ -233,6 +235,7 @@ async function attach(e) {
   const file = e.target.files[0];
   if (!file) return;
   e.target.value = "";
+  selectedFileName.value = file.name;
   parseError.value = "";
   parsing.value = true;
   elapsed.value = "";
@@ -626,12 +629,18 @@ async function ask(c, options, key = crypto.randomUUID()) {
           <label><input type="checkbox" v-model="fullPdf" :disabled="parsing" /> 下一次上传 PDF 时逐页识别图表（较慢）</label>
           <p>默认优先提取文字，仅对少于 40 个非空白字符的页面进行图像识别。图表或公式较多时建议勾选。</p>
           <input
+            ref="materialPicker"
             type="file"
+            hidden
             accept=".txt,.md,.json,.mp4,.ppt,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff"
             :disabled="parsing"
             @change="attach"
           />
-          <p v-if="parsing" role="status">正在解析资料，请稍候…</p>
+          <button type="button" class="outline" :disabled="parsing" @click="materialPicker?.click()">
+            {{ material.name ? "更换文件" : "选择文件" }}
+          </button>
+          <p v-if="parsing" role="status">正在解析 {{ selectedFileName }}，请稍候…</p>
+          <p v-else-if="material.name && !preview?.segments?.length">已选择 {{ material.name }}</p>
           <p v-if="parseError" role="alert">{{ parseError }}</p>
           <div v-if="preview?.segments?.length && material.name">
             {{ material.name }} · {{ preview.segments.length }} 个片段
