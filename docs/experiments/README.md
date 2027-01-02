@@ -4,7 +4,7 @@
 
 ## 报告
 
-- [动态调度 vs 固定轮询：对比实验报告（最终版）](fixed-polling-final-20270102.md)：四个案例、严格判定口径、逐例结果、汇总和结论。
+- [动态调度 vs 固定轮询：对比实验报告（最终版）](fixed-polling-final-20270102.md)：五个案例、严格判定口径、逐例结果、汇总和结论。
 - [六角色真实单测记录](six-role-tests-20270102.md)：导学、规划、讲解、测评、诊断、学伴各一条真实输入与通过条件。
 - [本次更新汇报（相对原仓库）](update-summary-20270102.md)：相对 `main@5eb1e250` 的改动清单、提交、PR 和实测结果。
 
@@ -16,6 +16,7 @@
 |---|---|
 | `normal-dynamic.json` / `normal-fixed.json` | 正常学习：动态 / 固定轮询 |
 | `direct-dynamic.json` / `direct-fixed.json` | 只问答、不要计划、不出题 |
+| `off-topic-dynamic.json` / `off-topic-fixed.json` | 无关信息：今天天气 |
 | `condition-change-dynamic.json` / `condition-change-fixed.json` | 只剩 4 分钟、不出题 |
 | `condition-change-dynamic-fix.json` | 条件变化重排修复后的追加验证（2 分钟） |
 | `error-answer-dynamic.json` / `error-answer-fixed.json` | 错误作答 |
