@@ -29,7 +29,7 @@ class TestV3(IsolatedAsyncioTestCase):
     async def test_full(self):
         result=await self.execute([SOURCE,USER],[dict(actions=["guide","planner","tutor","assessor"]),
             GUIDE,PLAN,OK,TUTOR,QUIZ,REPLY],minutes=5)
-        self.assertEqual([e["kind"] for e in result["outputs"]],["CONCEPT","INDEX","PLAN","TASK","REVIEW","LESSON","QUIZ","REPLY"])
+        self.assertEqual([e["kind"] for e in result["outputs"]],["CONCEPT","INDEX","PLAN","TASK","REVIEW","LESSON","QUIZ","REPLY","SUMMARY"])
         self.assertNotIn("示范答案",self.contexts[5])
         self.assertNotIn("教师评分点",self.contexts[6])
         self.assertEqual(result["status"],"waiting")
@@ -73,7 +73,7 @@ class TestV3(IsolatedAsyncioTestCase):
 
     async def test_direct_and_single(self):
         direct=await self.execute([SOURCE,USER],[dict(REPLY,actions=[])])
-        self.assertEqual(len(direct["outputs"]),1)
+        self.assertEqual([e["kind"] for e in direct["outputs"]],["REPLY","SUMMARY"])
         standalone=await self.execute([SOURCE,USER],[TUTOR],role="tutor")
         self.assertEqual([e["kind"] for e in standalone["outputs"]],["LESSON"])
 

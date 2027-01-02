@@ -137,6 +137,17 @@ class DiscussionTests(IsolatedAsyncioTestCase):
         self.assertEqual(out["calls"][0]["actions"], ["planner", "tutor"])
         self.assertTrue(any(i["kind"] == "PLAN" and i["minutes"] == 3 for i in out["outputs"]))
 
+    async def test_fixed_audit_revision_enters_summary(self):
+        out = await self.simulate(
+            [SOURCE, USER],
+            [GUIDE, CLARITY_PASS, PLAN,
+             dict(action="revise", content="缺少原始材料依据"), TUTOR, QUIZ, REPLY],
+            baseline=True,
+            minutes=5,
+        )
+        summary = json.loads(next(i for i in out["outputs"] if i["kind"] == "SUMMARY")["content"])
+        self.assertTrue(any("缺少原始材料依据" in item for item in summary["unresolved"]))
+
 
 class ModelScopeTests(IsolatedAsyncioTestCase):
     async def test_private_settings_removed_before_dispatch_and_reset_on_failure(self):

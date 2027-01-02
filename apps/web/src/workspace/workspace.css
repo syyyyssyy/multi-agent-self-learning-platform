@@ -1203,6 +1203,88 @@
   font-size: 12px;
   line-height: 1.6;
 }
+.summary-card {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #cfd9f5;
+  border-radius: 12px;
+  background: #f7f9ff;
+}
+.summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+  color: #2445eb;
+  font-size: 13px;
+  font-weight: 700;
+}
+.summary-top small {
+  font-weight: 400;
+}
+.summary-conclusion {
+  margin: 0 0 4px;
+  color: #172536;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+.summary-card p {
+  margin: 4px 0;
+  color: #52657a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.summary-card b {
+  display: inline-block;
+  margin-right: 6px;
+  color: #415273;
+}
+.summary-unresolved,
+.summary-unresolved b {
+  color: #9a5b00;
+}
+.summary-next,
+.summary-next b {
+  color: #1f4f9e;
+}
+.plan-history {
+  margin: 14px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #3f5682;
+  border-radius: 10px;
+  background: #17284b;
+}
+.plan-history h3 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 13px;
+}
+.plan-history-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.plan-history-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid #526997;
+  border-radius: 8px;
+  color: #d2deff;
+  font-size: 12px;
+}
+.plan-history-item.stale {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+.plan-history-item small {
+  color: #9fb8ff;
+  text-decoration: none;
+  display: inline-block;
+}
 @media (max-width: 1150px) {
   .zm-side {
     width: 170px;

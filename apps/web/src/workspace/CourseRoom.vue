@@ -94,6 +94,16 @@ watch(lastRequest, (request) => {
 const fixedCourse = computed(() =>
   history.value.length > 0 && history.value.every((round) => round.baseline),
 );
+const summary = computed(() => {
+  const row = select("SUMMARY").at(-1);
+  if (!row) return null;
+  try {
+    return { ...JSON.parse(row.content), key: row.key };
+  } catch {
+    return { conclusion: row.content, evidence: [], unresolved: [], next_action: "", key: row.key };
+  }
+});
+const planHistory = computed(() => c.value.items.filter((i) => i.kind === "PLAN"));
 const index = ref(Math.max(0, history.value.length - 1));
 const calls = computed(() => history.value[index.value]?.calls || []);
 const tokens = computed(() =>
@@ -447,6 +457,20 @@ function decisionLabel(a) {
             </p>
           </form>
         </section>
+        <div v-if="planHistory.length > 1" class="plan-history">
+          <h3>计划变化</h3>
+          <div class="plan-history-row">
+            <span
+              v-for="(plan, j) in planHistory"
+              :key="plan.key"
+              class="plan-history-item"
+              :class="{ stale: !!plan.invalidatedBy }"
+            >
+              {{ plan.title }} · {{ plan.minutes }} 分钟
+              <small>{{ plan.invalidatedBy ? "已失效" : "当前" }}</small>
+            </span>
+          </div>
+        </div>
         <div class="bar">
           <button
             v-for="(r, j) in history"
@@ -495,7 +519,7 @@ function decisionLabel(a) {
               }}</small
             >
           </p>
-          <button v-for="o in a.outputs" @click="show(lookup(o))">
+          <button v-for="o in a.outputs.filter((o) => lookup(o)?.kind !== 'SUMMARY')" @click="show(lookup(o))">
             {{ lookup(o)?.title }}
           </button>
         </article>
@@ -572,6 +596,22 @@ function decisionLabel(a) {
           {{ t }}
         </button>
       </div>
+      <article v-if="summary" class="summary-card" aria-label="本轮结论">
+        <div class="summary-top">
+          <span>本轮结论</span>
+          <small>导师团共同汇总</small>
+        </div>
+        <p class="summary-conclusion">{{ summary.conclusion }}</p>
+        <p v-if="summary.unresolved?.length" class="summary-unresolved">
+          <b>未解决</b>{{ summary.unresolved.join("；") }}
+        </p>
+        <p v-if="summary.next_action" class="summary-next">
+          <b>下一步</b>{{ summary.next_action }}
+        </p>
+        <p v-if="summary.evidence?.length" class="summary-evidence">
+          <b>依据</b>{{ summary.evidence.join("、") }}
+        </p>
+      </article>
       <div class="split-reading">
         <article ref="sourcePane" class="reader original">
           <div class="panel-title">我的资料 <small v-if="sourceIndex >= 0">{{ sourceIndex + 1 }} / {{ originals.length }}</small></div>

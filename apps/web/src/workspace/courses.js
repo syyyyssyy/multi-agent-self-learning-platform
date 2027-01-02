@@ -30,6 +30,7 @@ export const kinds = {
   REPORT: "报告",
   REVIEW: "核查",
   CLARIFY: "待补充",
+  SUMMARY: "本轮结论",
   REPLY: "学伴",
   REQUEST: "提问",
 };

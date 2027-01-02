@@ -26,6 +26,7 @@ public final class Workspace {
         REQUEST(Section.CHAT, Role.STUDENT),
         REPLY(Section.CHAT, Role.COMPANION),
         CLARIFY(Section.CHAT, Role.TUTOR, Role.GUIDE, Role.COMPANION),
+        SUMMARY(Section.PROGRESS, Role.COMPANION),
         REVIEW(Section.COLLABORATION, Role.GUIDE, Role.TUTOR, Role.DIAGNOSTICIAN),
         DECISION(Section.COLLABORATION, Role.HARNESS);
 

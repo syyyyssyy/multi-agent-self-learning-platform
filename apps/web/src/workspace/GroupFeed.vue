@@ -47,7 +47,7 @@ const posted = (g) =>
 const outputs = (a) =>
   (a.outputs || [])
     .map((k) => props.course.items.find((i) => i.key === k))
-    .filter((i) => i && !["TASK", "REPLY", "CLARIFY"].includes(i.kind));
+    .filter((i) => i && !["TASK", "REPLY", "CLARIFY", "SUMMARY"].includes(i.kind));
 </script>
 <template>
   <div class="discussion">
