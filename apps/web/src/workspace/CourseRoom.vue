@@ -8,7 +8,7 @@ import GroupFeed from "./GroupFeed.vue";
 import Art from "./Art.vue";
 import Ico from "./Ico.vue";
 const props = defineProps(["course", "page", "busy", "done", "ask"]);
-const emit = defineEmits(["go", "toggle", "copy", "stop"]);
+const emit = defineEmits(["go", "toggle", "copy", "stop", "experiment"]);
 const route = useRoute();
 const c = computed(() => props.course),
   items = computed(() => active(c.value));
@@ -76,6 +76,18 @@ const readabilityReview = computed(() => {
 });
 const path = computed(() => tasks(c.value)),
   history = computed(() => rounds(c.value));
+const lastRequest = computed(() =>
+  c.value.items.filter((i) => i.role === "STUDENT" && i.kind === "REQUEST").at(-1),
+);
+const experimentText = ref(lastRequest.value?.content || "");
+const experimentMinutes = ref(select("PLAN").at(-1)?.minutes || 15);
+const experimentAllowTest = ref(true);
+watch(lastRequest, (request) => {
+  if (!experimentText.value && request?.content) experimentText.value = request.content;
+}, { immediate: true });
+const fixedCourse = computed(() =>
+  history.value.length > 0 && history.value.every((round) => round.baseline),
+);
 const index = ref(Math.max(0, history.value.length - 1));
 const calls = computed(() => history.value[index.value]?.calls || []);
 const tokens = computed(() =>
@@ -99,6 +111,15 @@ function traceSources(root) {
   }
   visit(root);
   return out;
+}
+function runExperiment() {
+  const text = experimentText.value.trim();
+  if (!text || props.busy || c.value.sample) return;
+  emit("experiment", {
+    text,
+    minutes: experimentMinutes.value,
+    allowTest: experimentAllowTest.value,
+  });
 }
 const sources = computed(() => traceSources(current.value));
 const originals = computed(() => select("SOURCE"));
@@ -293,8 +314,60 @@ const actionName = (key) =>
       <div class="lab">
         <div class="heading">
           <h1>协作实验室</h1>
-          <small>{{ c.sample ? "示例回放" : "课程调用记录" }}</small>
+          <small>{{ c.sample ? "示例回放" : fixedCourse ? "固定轮询对照副本" : "课程调用记录" }}</small>
+          <button class="lab-back" @click="emit('go', 'room', c)">回到学习 <Ico name="arrow" /></button>
         </div>
+        <section class="experiment-panel" aria-label="对照实验">
+          <div class="experiment-head">
+            <div>
+              <span class="experiment-kicker">对照实验</span>
+              <h2>固定轮询只作基线，日常学习仍走自动调度</h2>
+              <p v-if="fixedCourse">这是固定轮询对照副本；原课程和它的讨论记录仍保留在“我的课程”里。</p>
+              <p v-else>日常学习里，学伴按需叫老师，可以跳过、返修和继续。对照时，系统会复制当前已核对资料到一个独立课程，再按固定顺序跑一遍，不改动当前课程。</p>
+            </div>
+          </div>
+          <div class="experiment-compare">
+            <div class="experiment-mode">
+              <strong>日常学习 · 自动调度</strong>
+              <small>按问题决定谁发言，能跳过无用角色。</small>
+            </div>
+            <div class="experiment-mode baseline">
+              <strong>固定轮询 · 对照基线</strong>
+              <small>按预设顺序，不路由、不跳过、不返修。</small>
+            </div>
+          </div>
+          <form class="experiment-form" @submit.prevent="runExperiment">
+            <label>对照请求
+              <textarea
+                v-model="experimentText"
+                rows="2"
+                placeholder="用和日常学习相同的一句话发起对照…"
+                aria-label="对照请求"
+              />
+            </label>
+            <div class="experiment-controls">
+              <label>时长
+                <select v-model.number="experimentMinutes" aria-label="对照时长">
+                  <option v-for="n in [4, 5, 10, 15, 20, 25, 30, 45, 60]" :value="n">{{ n }} 分钟</option>
+                </select>
+              </label>
+              <label class="experiment-check">
+                <input type="checkbox" v-model="experimentAllowTest" />
+                允许出题
+              </label>
+              <button
+                class="primary"
+                type="submit"
+                :disabled="!!busy || !experimentText.trim() || !ready || c.sample"
+              >
+                {{ busy || "生成固定轮询对照副本" }}
+              </button>
+            </div>
+            <p v-if="c.sample" class="experiment-hint">示例课程仅供参考；新建自己的课程后可以运行对照实验。</p>
+            <p v-else-if="!ready" class="experiment-hint">当前还没有已核对资料；先回原课核对一段，再运行固定轮询。</p>
+            <p v-else class="experiment-hint">会复制当前已核对资料到新课程，不改动当前课程；固定轮询结果会写入新课程。</p>
+          </form>
+        </section>
         <div class="bar">
           <button
             v-for="(r, j) in history"

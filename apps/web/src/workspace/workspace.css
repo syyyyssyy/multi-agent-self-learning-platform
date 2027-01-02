@@ -963,6 +963,136 @@
 .lab .heading {
   margin: 0;
 }
+.lab .lab-back {
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid #516695;
+  border-radius: 9px;
+  color: #d2deff;
+  font-size: 13px;
+}
+.experiment-panel {
+  margin: 16px 0 18px;
+  padding: 16px 18px;
+  border: 1px solid #526997;
+  border-radius: 14px;
+  background: #1b2d54;
+}
+.experiment-head .experiment-kicker {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: #9fb8ff;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.experiment-head h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.experiment-head p {
+  margin: 0 0 12px;
+  color: #c7d6f7;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.experiment-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.experiment-mode {
+  padding: 10px 12px;
+  border: 1px solid #3f5682;
+  border-radius: 10px;
+  background: #17284b;
+}
+.experiment-mode.baseline {
+  border-color: #8a73b9;
+  background: #241e45;
+}
+.experiment-mode strong {
+  display: block;
+  color: #fff;
+  font-size: 13px;
+}
+.experiment-mode small {
+  display: block;
+  margin-top: 4px;
+  color: #b9cbf0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.experiment-form {
+  display: grid;
+  gap: 10px;
+}
+.experiment-form > label {
+  display: grid;
+  gap: 5px;
+  color: #c7d6f7;
+  font-size: 13px;
+}
+.experiment-form textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 10px;
+  resize: vertical;
+  border: 1px solid #526997;
+  border-radius: 9px;
+  background: #101d36;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.experiment-form textarea::placeholder {
+  color: #8297c2;
+}
+.experiment-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.experiment-controls > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c7d6f7;
+  font-size: 13px;
+}
+.experiment-controls select {
+  padding: 6px 8px;
+  border: 1px solid #526997;
+  border-radius: 8px;
+  background: #101d36;
+  color: #fff;
+}
+.experiment-check input {
+  accent-color: #9fb8ff;
+}
+.experiment-controls .primary {
+  margin-left: auto;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.experiment-hint {
+  margin: 0;
+  color: #aebfe6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 850px) {
+  .experiment-compare {
+    grid-template-columns: 1fr;
+  }
+  .experiment-controls .primary {
+    width: 100%;
+    margin-left: 0;
+  }
+}
 .lab small {
   color: #b8cbff;
 }

@@ -338,12 +338,109 @@ async function stopTurn(c) {
     failure(e);
   }
 }
+async function runFixedExperiment(options) {
+  const original = current.value;
+  if (!original || original.sample || busy.value || parsing.value) return;
+  if (!auth.isRegistered) {
+    modal.value = "login";
+    return;
+  }
+  const text = (options?.text || "").trim();
+  if (!text) {
+    error.value = "请先写下要对照的学习请求";
+    return;
+  }
+  const sources = active(original).filter((i) => i.kind === "SOURCE");
+  if (!sources.some((i) => !i.location?.evidence?.pending)) {
+    error.value = "请先核对至少一条资料，再运行固定轮询对照";
+    return;
+  }
+  error.value = "";
+  busy.value = "准备对照副本";
+  let copy;
+  try {
+    const session = await startNewLearningSession(
+      ("固定对照 · " + (original.title || "课程")).slice(0, 48),
+      { silent: true },
+    );
+    personal.value.unshift(asCourse(session, 0));
+    copy = personal.value[0];
+    const groups = new Map();
+    for (const item of sources) {
+      const loc = item.location || {};
+      const key = [loc.courseId, loc.sourceId].join("\u0000");
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    }
+    for (const items of groups.values()) {
+      const loc = items[0].location || {};
+      const evidence = loc.evidence || {};
+      const recognition = ["asr", "ocr", "visual"].includes(loc.method);
+      const restore = new Map();
+      const segments = items.map((item) => {
+        const l = item.location || {};
+        const e = l.evidence || {};
+        const reviewed = recognition && e.pending === false;
+        const text = reviewed && e.originalText ? e.originalText : item.content;
+        if (reviewed) restore.set([l.sourceId, l.segmentId].join("\u0000"), item.content);
+        return {
+          segment_id: l.segmentId,
+          ...(l.method ? { method: l.method } : {}),
+          text,
+          ...(l.page != null ? { page: l.page } : {}),
+          ...(l.startSeconds != null ? { start_s: l.startSeconds } : {}),
+          ...(l.endSeconds != null ? { end_s: l.endSeconds } : {}),
+          ...(e.imagePath ? { image_path: e.imagePath } : {}),
+          ...(e.confidence != null ? { confidence: e.confidence } : {}),
+          ...(e.section ? { section: e.section } : {}),
+          ...(e.model ? { model: e.model } : {}),
+        };
+      });
+      const payload = {
+        course_id: loc.courseId,
+        source_id: loc.sourceId,
+        kind: loc.media,
+        segments,
+        ...(evidence.filename ? { filename: evidence.filename } : {}),
+        ...(evidence.contentSha256 ? { content_sha256: evidence.contentSha256 } : {}),
+      };
+      const { data } = await api.post(base(copy) + "/materials", payload, { silent: true });
+      for (const entry of data) {
+        const l = entry.item?.location || {};
+        const identity = [l.sourceId, l.segmentId].join("\u0000");
+        if (restore.has(identity) && l.evidence?.pending) {
+          await api.post(
+            base(copy) + "/materials/" + entry.item.key + "/review",
+            { text: restore.get(identity) },
+            { silent: true },
+          );
+        }
+      }
+    }
+    await refresh(copy);
+    await go("room", copy);
+    // ask() owns the busy state for the actual learning turn.
+    busy.value = "";
+    const ok = await ask(copy, {
+      text,
+      minutes: options.minutes,
+      allowTest: options.allowTest,
+      role: "",
+      baseline: true,
+    });
+    if (ok && current.value?.id === copy.id) await go("lab", copy);
+  } catch (e) {
+    failure(e);
+  } finally {
+    busy.value = "";
+  }
+}
 async function ask(c, options, key = crypto.randomUUID()) {
   if (busy.value || c.sample) return;
   busy.value = "正在提交";
   error.value = "";
   retry.value = null;
-  const { text, exercise, role, minutes, hinted } = options;
+  const { text, exercise, role, minutes, hinted, allowTest, baseline, clarification } = options;
   let timer;
   const url = base(c) + "/turns/" + key;
   const poll = async () => {
@@ -363,7 +460,7 @@ async function ask(c, options, key = crypto.randomUUID()) {
     if (!c.items.some((i) => i.key === key)) {
       const { data } = await api.post(
         base(c) + "/submissions",
-        { key, text, exercise, hinted, clarification: options.clarification },
+        { key, text, exercise, hinted, clarification },
         { silent: true },
       );
       c.items.push(data.item);
@@ -373,7 +470,8 @@ async function ask(c, options, key = crypto.randomUUID()) {
     timer = setTimeout(poll, 1000);
     await api.post(
       base(c) + "/turns/" + key,
-      { role: role || null, minutes: minutes || null, allowTest: true, provider: models.value.provider,
+      { role: baseline ? null : role || null, minutes: minutes || null, allowTest: allowTest !== false, provider: models.value.provider,
+        ...(baseline ? { baseline: true } : {}),
         ...(models.value.provider === "default" ? {} : { apiKey: models.value.apiKey }) },
       { silent: true, timeout: 610000 },
     );
@@ -475,6 +573,7 @@ async function ask(c, options, key = crypto.randomUUID()) {
         :done="done"
         :busy="busy"
         :ask="ask"
+        @experiment="runFixedExperiment"
         @stop="stopTurn"
         @toggle="toggle"
         @copy="useSample"
