@@ -395,17 +395,22 @@ function decisionLabel(a) {
               <span class="experiment-kicker">对照实验</span>
               <h2>固定轮询只作基线，日常学习仍走自动调度</h2>
               <p v-if="fixedCourse">这是固定轮询对照副本；原课程和它的讨论记录仍保留在“我的课程”里。</p>
-              <p v-else>日常学习里，学伴按需叫老师，可以跳过、返修和继续。对照时，系统会复制当前已核对资料到一个独立课程，再按固定顺序跑一遍，不改动当前课程。</p>
+              <p v-else>这不是“做一个更差的版本”：固定轮询仍然使用同一批专业导师，只是不允许根据内容改派、跳过或返修。它在常规任务上可能更快、更便宜，这正是实验要比较的。</p>
             </div>
           </div>
           <div class="experiment-compare">
             <div class="experiment-mode">
               <strong>日常学习 · 自动调度</strong>
-              <small>按问题决定谁发言，能跳过无用角色。</small>
+              <small>学伴按问题决定谁发言；能跳过、返修和交班。</small>
             </div>
             <div class="experiment-mode baseline">
               <strong>固定轮询 · 对照基线</strong>
-              <small>按预设顺序，不路由、不跳过、不返修。</small>
+              <small>同一批导师按预设顺序轮到；不判断是否需要、不因核查结果返修。</small>
+              <details class="experiment-order">
+                <summary>查看固定顺序</summary>
+                <p>新学习：导学 → 讲解复核 → 规划 → 导学核查 → 讲解 → 测评 → 学伴汇总</p>
+                <p>作答：诊断 → 讲解 → 规划 → 导学核查 → 规划报告 → 测评 → 学伴汇总</p>
+              </details>
             </div>
           </div>
           <form class="experiment-form" @submit.prevent="runExperiment">

@@ -1036,6 +1036,20 @@
   font-size: 12px;
   line-height: 1.5;
 }
+.experiment-order {
+  margin-top: 8px;
+  color: #b9cbf0;
+  font-size: 12px;
+}
+.experiment-order summary {
+  cursor: pointer;
+  color: #d2deff;
+}
+.experiment-order p {
+  margin: 6px 0 0;
+  color: #aebfe6;
+  line-height: 1.6;
+}
 .experiment-form {
   display: grid;
   gap: 10px;
