@@ -442,7 +442,9 @@ function decisionLabel(a) {
             </div>
             <p v-if="c.sample" class="experiment-hint">示例课程仅供参考；新建自己的课程后可以运行对照实验。</p>
             <p v-else-if="!ready" class="experiment-hint">当前还没有已核对资料；先回原课核对一段，再运行固定轮询。</p>
-            <p v-else class="experiment-hint">会复制当前已核对资料到新课程，不改动当前课程；固定轮询结果会写入新课程。</p>
+            <p v-else class="experiment-hint">
+              会复制当前已核对资料到新课程，不改动当前课程；固定轮询结果会写入新课程。判定先看用户条件是否被遵守，再看质量、Token、调用次数和耗时。
+            </p>
           </form>
         </section>
         <div class="bar">
