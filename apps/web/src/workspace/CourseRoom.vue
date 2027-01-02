@@ -27,19 +27,11 @@ const lookup = (k) => c.value.items.find((i) => i.key === k);
 const role = ref(
   Object.hasOwn(mentors, route.query.role) ? route.query.role : "",
 );
-const pending = i => i.location?.evidence?.pending;
-const ready = computed(() => select("SOURCE").some(i => !pending(i)));
-function reviewed(key) {
-  show(select("SOURCE").find(pending) || lookup(key));
-}
-async function generate() {
-  if (await props.ask(c.value, c.value.initial)) delete c.value.initial;
-}
 const tab = ref(
-  props.page === "files" || c.value.initial || (select("SOURCE").some(pending) && !select("LESSON").length)
-    ? "原课"
-    : role.value === "diagnostician"
-      ? "练习"
+  role.value === "diagnostician"
+    ? "练习"
+    : props.page === "files" || (!c.value.sample && select("SOURCE").length)
+      ? "原课"
       : "AI 讲义",
 );
 const chosen = ref(null),
@@ -54,14 +46,14 @@ const chosen = ref(null),
   answers = ref({}),
   hints = ref({}),
   minutes = ref(null),
-  allowTest = ref(c.value.initial?.allowTest !== false),
+  allowTest = ref(c.value.allowTest !== false),
   answerParsing = ref({}),
   answerNotes = ref({}),
   answerErrors = ref({});
 const current = computed(
   () =>
     chosen.value ||
-    (tab.value === "原课" && (select("SOURCE").find(pending) || select("SOURCE")[0])) ||
+    (tab.value === "原课" && select("SOURCE")[0]) ||
     select(...tabs[tab.value])
       .filter((i) => !["ANSWER", "TASK"].includes(i.kind))
       .at(-1) ||
@@ -70,15 +62,6 @@ const current = computed(
 const pendingClarify = computed(() => {
   const answered = new Set(select("REQUEST").flatMap(i => i.refs || []));
   return select("CLARIFY").findLast(i => !answered.has(i.key));
-});
-const readabilityReview = computed(() => {
-  const cur = explanation.value;
-  if (!cur || cur.kind !== "CONCEPT") return null;
-  return (
-    items.value
-      .filter((i) => i.kind === "REVIEW" && (i.refs || []).includes(cur.key))
-      .at(-1) || null
-  );
 });
 const path = computed(() => tasks(c.value)),
   history = computed(() => rounds(c.value));
@@ -139,29 +122,92 @@ function runExperiment() {
 }
 const sources = computed(() => traceSources(current.value));
 const originals = computed(() => select("SOURCE"));
-const selectedSource = computed(() => sources.value[0] || originals.value.find(pending) || originals.value[0]);
-const sourceIndex = computed(() => originals.value.findIndex(i => i.key === selectedSource.value?.key));
-const related = computed(() => {
-  const key = selectedSource.value?.key;
-  if (!key || current.value?.kind !== "SOURCE") return [];
-  return select("LESSON","CONCEPT").filter(i => traceSources(i).some(x => x.key === key));
+const ready = computed(() => originals.value.length > 0);
+const selectedSource = computed(() => sources.value[0] || originals.value[0]);
+const location = computed(() => selectedSource.value?.location);
+const samePage = (a, b) => a?.page != null && a.page === b?.page &&
+  a.sourceId === b.sourceId && a.courseId === b.courseId;
+const sameVideo = (a, b) => a?.media === "video" && b?.media === "video" &&
+  a.sourceId === b.sourceId && a.courseId === b.courseId;
+
+const sourceChoices = computed(() => {
+  const pages = new Set();
+  return originals.value.filter(({ location: loc }) => {
+    if (loc?.page == null) return true;
+    const key = JSON.stringify([loc.courseId, loc.sourceId, loc.page]);
+    if (pages.has(key)) return false;
+    pages.add(key);
+    return true;
+  });
 });
-const explanation = computed(() => current.value?.kind === "SOURCE"
-  ? related.value.findLast(i => i.kind === "LESSON") || related.value.at(-1)
-  : current.value);
+const sourceIndex = computed(() => sourceChoices.value.findIndex(i =>
+  i.key === selectedSource.value?.key || samePage(i.location, location.value)));
+
 const sourcePane = ref();
 const seekRevision = ref(0);
-const videoTimeline = computed(() => {
-  const hash = selectedSource.value?.location?.evidence?.contentSha256;
-  return hash ? originals.value.filter(i => i.location?.media === "video" &&
-    i.location.evidence?.contentSha256 === hash) : [];
+const videoTimeline = computed(() => originals.value.filter(i => sameVideo(i.location, location.value)));
+const videoTime = ref(null);
+const videoPlaying = ref(false);
+const attemptedScopes = new Set();
+const blockSeconds = 20;
+const videoBlock = computed(() => {
+  const time = videoTime.value ?? location.value?.startSeconds;
+  return location.value?.media === "video" && Number.isFinite(time)
+    ? Math.floor(time / blockSeconds) * blockSeconds : null;
 });
+const scopedSources = computed(() => {
+  const loc = location.value;
+  if (!loc) return [];
+  if (loc.page != null) return originals.value.filter(i => samePage(i.location, loc));
+  if (videoBlock.value == null) return [selectedSource.value];
+  const from = videoBlock.value;
+  const to = from + blockSeconds;
+  return videoTimeline.value.filter(({ location: l }) => Number.isFinite(l.startSeconds) &&
+    l.startSeconds < to && (l.startSeconds >= from || l.endSeconds > from))
+    .sort((a, b) => a.location.startSeconds - b.location.startSeconds);
+});
+const pageImage = computed(() => location.value?.page == null ? null :
+  scopedSources.value.find(i => i.location.evidence?.imagePath)?.location.evidence.imagePath);
+const sourceText = computed(() => {
+  const rows = scopedSources.value;
+  const preferred = rows.filter(i => ["asr", "slide_text", "pdf_text"].includes(i.location?.method));
+  return [...new Set((preferred.length ? preferred : rows).map(i => i.content))].join("\n");
+});
+const scopedConcepts = computed(() => {
+  if (tab.value !== "原课") return [];
+  const keys = new Set(scopedSources.value.map(i => i.key));
+  return select("CONCEPT").filter(i => traceSources(i).some(x => keys.has(x.key)));
+});
+function timestamp(seconds) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+const scopeLabel = computed(() => videoBlock.value == null
+  ? (selectedSource.value ? position(selectedSource.value) : "")
+  : timestamp(videoBlock.value) + "–" + timestamp(videoBlock.value + blockSeconds));
 function followPlayback(time) {
   if (tab.value !== "原课") return;
+  videoTime.value = time;
   const segment = sourceAtTime(videoTimeline.value, time);
   if (segment && segment.key !== selectedSource.value?.key) chosen.value = segment;
 }
 watch(tab, () => sourcePane.value?.scrollTo(0,0));
+
+const scopeKey = computed(() => scopedSources.value.map(i => i.key).join(","));
+async function generateKnowledge() {
+  if (props.busy || !scopeKey.value || props.page !== "room") return;
+  attemptedScopes.add(scopeKey.value);
+  const text = "请用简体中文提取所选原课范围的知识点（" + scopeLabel.value +
+    "）。只使用提供的课程资料，保留每个知识点的出处。";
+  if (c.value.sample) return emit("copy", c.value, "guide", minutes.value, text);
+  await props.ask(c.value, { text, role: "guide", sourceKeys: scopedSources.value.map(i => i.key) });
+}
+watch([scopeKey, () => scopedConcepts.value.length, videoPlaying, () => props.busy, tab, () => props.page],
+  ([key, count, playing, busy, pane, page], _, cleanup) => {
+    if (!key || count || playing || busy || page !== "room" || pane !== "原课" || c.value.sample ||
+        !["video", "ppt", "pptx", "pdf"].includes(location.value?.media) || attemptedScopes.has(key)) return;
+    const timer = setTimeout(generateKnowledge, 850);
+    cleanup(() => clearTimeout(timer));
+  }, { immediate: true });
 function consult(group = process.value) {
   process.value = group;
   chatOpen.value = true;
@@ -174,16 +220,12 @@ function dismissChat() {
   chatOpen.value = false;
   nextTick(() => launcher.value?.focus());
 }
-function explainSource() {
-  const i = selectedSource.value;
-  if (!i || pending(i) || !items.value.includes(i)) return;
-  quick("请结合「" + i.title + "」" + position(i) + "讲解这一段：" + i.content.slice(0, 300));
-}
 function show(i) {
   if (!i) return;
   if (props.page !== "room") return emit("go", "room", c.value, i);
   tab.value = Object.keys(tabs).find((k) => tabs[k].includes(i.kind)) || "";
   chosen.value = i;
+  videoTime.value = null;
   seekRevision.value++;
   sourcePane.value?.scrollTo(0, 0);
   nextTick(() => {
@@ -195,6 +237,7 @@ if (props.page === "room" && route.query.item) show(lookup(route.query.item));
 function open(t) {
   tab.value = t;
   chosen.value = null;
+  videoTime.value = null;
   seekRevision.value++;
   article.value?.scrollTo(0, 0);
 }
@@ -244,7 +287,7 @@ async function send(exercise) {
   const text = (
     exercise ? answers.value[exercise] || "" : message.value
   ).trim();
-  if (!text || props.busy || (select("SOURCE").length && !ready.value)) return;
+  if (!text || props.busy) return;
   const ok = await props.ask(c.value, {
     text,
     exercise,
@@ -269,7 +312,7 @@ async function send(exercise) {
 async function sendClarify() {
   const key = pendingClarify.value?.key;
   const text = (clarifyReply.value[key] || "").trim();
-  if (!text || props.busy || (select("SOURCE").length && !ready.value)) return;
+  if (!text || props.busy) return;
   if (!pendingClarify.value) return;
   const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value, allowTest: allowTest.value, clarification: pendingClarify.value.key });
   if (ok) delete clarifyReply.value[key];
@@ -315,7 +358,7 @@ watch(
   () => history.value.length,
   (n) => {
     index.value = Math.max(0, n - 1);
-    if (!n || props.page !== "room") return;
+    if (!n || props.page !== "room" || tab.value === "原课") return;
     const out = calls.value
       .flatMap((a) => a.outputs || [])
       .map(lookup)
@@ -451,9 +494,9 @@ function decisionLabel(a) {
               </button>
             </div>
             <p v-if="c.sample" class="experiment-hint">示例课程仅供参考；新建自己的课程后可以运行对照实验。</p>
-            <p v-else-if="!ready" class="experiment-hint">当前还没有已核对资料；先回原课核对一段，再运行固定轮询。</p>
+            <p v-else-if="!ready" class="experiment-hint">当前没有课程资料。添加资料后即可运行固定轮询。</p>
             <p v-else class="experiment-hint">
-              会复制当前已核对资料到新课程，不改动当前课程；固定轮询结果会写入新课程。判定先看用户条件是否被遵守，再看质量、Token、调用次数和耗时。
+              会复制当前课程资料到新课程，不改动当前课程；固定轮询结果会写入新课程。判定先看用户条件是否被遵守，再看质量、Token、调用次数和耗时。
             </p>
           </form>
         </section>
@@ -519,7 +562,7 @@ function decisionLabel(a) {
               }}</small
             >
           </p>
-          <button v-for="o in a.outputs.filter((o) => lookup(o)?.kind !== 'SUMMARY')" @click="show(lookup(o))">
+          <button v-for="o in (a.outputs || []).filter((o) => lookup(o)?.kind !== 'SUMMARY')" @click="show(lookup(o))">
             {{ lookup(o)?.title }}
           </button>
         </article>
@@ -612,42 +655,36 @@ function decisionLabel(a) {
           <b>依据</b>{{ summary.evidence.join("、") }}
         </p>
       </article>
-      <div class="split-reading">
+      <div class="split-reading" :class="{ 'original-view': tab === '原课' }">
         <article ref="sourcePane" class="reader original">
-          <div class="panel-title">我的资料 <small v-if="sourceIndex >= 0">{{ sourceIndex + 1 }} / {{ originals.length }}</small></div>
+          <div class="panel-title">原课资料 <small v-if="sourceIndex >= 0">{{ sourceIndex + 1 }} / {{ sourceChoices.length }}</small></div>
           <template v-if="selectedSource">
             <div class="source-controls">
-              <button aria-label="上一片段" :disabled="sourceIndex <= 0" @click="show(originals[sourceIndex-1])">‹</button>
-              <select aria-label="选择原课片段" :value="selectedSource.key" @change="show(lookup($event.target.value))">
-                <option v-for="(i,j) in originals" :key="i.key" :value="i.key">
-                  {{ j+1 }} · {{ pending(i) ? '待核对 · ' : '' }}{{ position(i) }} · {{ i.title }}
+              <button aria-label="上一片段" :disabled="sourceIndex <= 0" @click="show(sourceChoices[sourceIndex-1])">‹</button>
+              <select aria-label="选择原课片段" :value="sourceChoices[sourceIndex]?.key || selectedSource.key" @change="show(lookup($event.target.value))">
+                <option v-for="(i,j) in sourceChoices" :key="i.key" :value="i.key">
+                  {{ j+1 }} · {{ position(i) }} · {{ i.location?.evidence?.filename || i.title }}
                 </option>
               </select>
-              <button aria-label="下一片段" :disabled="sourceIndex < 0 || sourceIndex >= originals.length-1" @click="show(originals[sourceIndex+1])">›</button>
+              <button aria-label="下一片段" :disabled="sourceIndex < 0 || sourceIndex >= sourceChoices.length-1" @click="show(sourceChoices[sourceIndex+1])">›</button>
             </div>
             <strong>{{ position(selectedSource) }}</strong>
             <small v-if="!items.includes(selectedSource)"> · 历史版本</small>
-            <small v-else-if="!sources.length"> · 自由浏览，当前内容未关联出处</small>
-            <SourceEvidence :item="selectedSource" :course="c" :active="items.includes(selectedSource)" :seek-revision="seekRevision" @playback-time="followPlayback" @reviewed="reviewed" />
-            <button v-if="!pending(selectedSource) && items.includes(selectedSource)" class="outline" @click="explainSource">
-              {{ c.sample ? "新建课程并讲解" : "请导师讲解这段" }}
-            </button>
+            <SourceEvidence :item="selectedSource" :page-image="pageImage" :media-only="tab === '原课'"
+              :seek-revision="seekRevision" @playback-time="followPlayback" @playback-state="videoPlaying = $event" />
+            <p v-if="location?.page && !pageImage && tab === '原课'" class="page-text">{{ sourceText }}</p>
           </template>
           <p v-else>课程暂无原始资料。</p>
         </article>
       <article ref="article" class="reader interpretation">
-        <div class="panel-title">{{ current?.kind === 'SOURCE' ? '对应讲解' : (kinds[current?.kind] || tab) }}</div>
-        <p v-if="c.initial && !c.sample">
-          {{ c.initial.text }}
-          <button class="primary" :disabled="busy || !ready" @click="generate">用已确认资料开始学习</button>
-        </p>
+        <div class="panel-title">{{ tab === '原课' ? '对应知识点' : (kinds[current?.kind] || tab) }}</div>
         <div v-if="tab !== '原课' && tabs[tab] && select(...tabs[tab]).length > 1" class="chips">
           <button
             v-for="i in select(...tabs[tab])"
             :class="{ sel: i === current }"
             @click="show(i)"
           >
-            {{ pending(i) ? "待核对" : kinds[i.kind] }} {{ select(...tabs[tab]).indexOf(i) + 1 }}
+            {{ kinds[i.kind] }} {{ select(...tabs[tab]).indexOf(i) + 1 }}
           </button>
         </div>
         <div v-if="tab === '学习路径'" class="path-list">
@@ -655,14 +692,21 @@ function decisionLabel(a) {
             <button @click="show(i)">{{ i.title }} · {{ i.minutes }} 分钟</button>
           </label>
         </div>
-        <template v-if="current?.kind === 'SOURCE'">
-          <template v-if="explanation">
-            <h1>{{ explanation.title }}</h1>
-            <p v-if="readabilityReview" class="readability-note">可读性复核 · {{ readabilityReview.content }}</p>
-            <div class="copy" :class="{ 'concept-copy': explanation.kind === 'CONCEPT' }" v-html="renderSimpleMarkdown(explanation.content)" />
-            <button class="result" v-for="i in related.filter(x => x.key !== explanation.key)" :key="i.key" @click="show(i)">{{ i.title }}</button>
-          </template>
-          <p v-else>{{ pending(current) ? "对照原始材料核对识别结果，确认后才能用于讲解。" : "这段资料暂无对应讲解。可请导师结合本段举例说明。" }}</p>
+        <template v-if="tab === '原课'">
+          <h2 v-if="scopeLabel" class="scope-heading">{{ scopeLabel }}</h2>
+          <section v-for="point in scopedConcepts" :key="point.key" class="scoped-point">
+            <h3>{{ point.title }}</h3>
+            <div class="copy" v-html="renderSimpleMarkdown(point.content)" />
+            <blockquote v-if="point.quote" class="quote-source">原文依据：{{ point.quote }}</blockquote>
+          </section>
+          <p v-if="!scopedConcepts.length && scopedSources.length" class="scope-note">这个范围暂未整理知识点。</p>
+          <p v-else-if="!scopedSources.length" class="scope-note">这个范围没有可用于提取知识点的内容。</p>
+          <button v-if="!scopedConcepts.length && scopedSources.length && !busy" class="outline"
+            @click="generateKnowledge">{{ location?.page ? "提取本页知识点" : "提取本段知识点" }}</button>
+          <details v-if="sourceText" class="scope-text" :open="!scopedConcepts.length">
+            <summary>{{ location?.media === 'video' ? '查看本段转写或画面文字' : '查看原课文字' }}</summary>
+            <p>{{ sourceText }}</p>
+          </details>
         </template>
         <template v-else-if="current">
           <small
@@ -677,9 +721,6 @@ function decisionLabel(a) {
             {{ items.includes(current) ? "" : " · 历史版本" }}</small
           >
           <h1>{{ current.title }}</h1>
-          <p v-if="readabilityReview" class="readability-note">
-            可读性复核 · {{ readabilityReview.content }}
-          </p>
           <strong v-if="current.location">{{ position(current) }}</strong>
           <Art
             v-if="c.id === 'cloud' && current.kind === 'LESSON'"

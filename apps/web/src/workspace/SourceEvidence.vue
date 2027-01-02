@@ -1,18 +1,12 @@
 <script setup>
-import { ref, reactive, computed, watch, onUnmounted } from "vue";
+import { ref, computed, watch, onUnmounted } from "vue";
 import api from "../api";
-import { base, refresh } from "./courses";
 
-const props = defineProps(["item", "course", "active", "seekRevision"]);
-const emit = defineEmits(["reviewed", "playback-time"]);
+const props = defineProps(["item", "pageImage", "mediaOnly", "seekRevision"]);
+const emit = defineEmits(["playback-time", "playback-state"]);
 const loc = computed(() => props.item.location || {});
 const evidence = computed(() => loc.value.evidence || {});
-const error = ref(""), saving = ref(false);
-const drafts = reactive(new Map());
-const text = computed({
-  get: () => drafts.get(props.item.key) ?? props.item.content,
-  set: value => drafts.set(props.item.key, value),
-});
+const error = ref("");
 function asset(file) {
   const url = ref(""), missing = ref(false);
   watch(file, async (name, _, cleanup) => {
@@ -33,12 +27,19 @@ function asset(file) {
   }, { immediate: true });
   return { url, missing };
 }
-const { url: image, missing: noImage } = asset(() => evidence.value.imagePath?.split("/").pop());
 const { url: video, missing: noVideo } = asset(() =>
   loc.value.media === "video" && evidence.value.contentSha256 ? evidence.value.contentSha256 + ".mp4" : null);
+const { url: image, missing: noImage } = asset(() => {
+  const showImage = loc.value.media !== "video" || noVideo.value || !evidence.value.contentSha256;
+  return (props.pageImage || (showImage && evidence.value.imagePath) || null)?.split("/").pop();
+});
 const player = ref(null);
 const playable = ref(false), audioOnly = ref(false);
-watch(video, () => { playable.value = false; audioOnly.value = false; });
+watch(video, () => {
+  playable.value = false;
+  audioOnly.value = false;
+  emit("playback-state", false);
+});
 function loaded() {
   audioOnly.value = player.value.videoWidth === 0;
   seek();
@@ -96,50 +97,30 @@ function updatePlayback() {
 watch(() => props.item.key, () => { error.value = ""; });
 watch(() => props.seekRevision, seek, { flush: "post" });
 onUnmounted(() => player.value?.pause());
-async function review() {
-  saving.value = true;
-  try {
-    const key = props.item.key;
-    const { data } = await api.post(base(props.course) + "/materials/" + props.item.key + "/review",
-      { text: text.value.trim() }, { silent: true });
-    await refresh(props.course);
-    drafts.delete(key);
-    if (props.item.key === key) emit("reviewed", data.item.key);
-  } catch (e) {
-    error.value = e.response?.data?.message || "核对未完成，请刷新检查";
-  } finally { saving.value = false; }
-}
 </script>
 
 <template>
   <section class="evidence">
     <video v-if="video" ref="player" controls playsinline preload="auto" :src="video" @loadedmetadata="loaded"
-      @seeking="seeking" @seeked="seeked" @canplay="ready" @timeupdate="updatePlayback" @play="updatePlayback"
+      @seeking="seeking" @seeked="seeked" @canplay="ready" @timeupdate="updatePlayback"
+      @play="emit('playback-state', true); updatePlayback()"
+      @pause="emit('playback-state', false)"
       @error="error = '视频解码失败，可继续阅读文字。'" />
     <small v-if="audioOnly">浏览器只识别到音频。建议上传 H.264 视频和 AAC 音频的 MP4。</small>
     <button v-if="video && loc.startSeconds != null" class="outline" :disabled="!playable" @click="replay">
       {{ bounded ? "播放本段" : "从此画面播放" }}
     </button>
     <small v-if="loc.media === 'video' && evidence.contentSha256 && !video && !noVideo">正在加载视频…</small>
-    <img v-if="image" :src="image" alt="本片段对应原图" />
+    <img v-if="image" :src="image" alt="原课资料图片" />
     <small v-if="noImage || noVideo">原媒体不可用，仍可查看文字和定位。</small>
-    <small>{{ loc.method }} {{ evidence.section }}
-      {{ evidence.confidence != null ? ' · 置信度 ' + Math.round(evidence.confidence * 100) + '%' : '' }}
-    </small>
-    <template v-if="active && evidence.pending">
-      <p>待核对 · 请对照原文修改。确认后导师才能引用这段内容。</p>
-      <textarea aria-label="核对片段" v-model="text" rows="6" />
-      <button class="primary" :disabled="saving || !text.trim()" @click="review">确认这段内容</button>
-    </template>
-    <div class="raw" v-else>{{ item.content }}</div>
+    <div class="raw" v-if="!mediaOnly || (!loc.page && !['video', 'image'].includes(loc.media))">{{ item.content }}</div>
     <p role="alert" v-if="error">{{ error }}</p>
-    <details v-if="evidence.reviewedAt"><summary>已核对 · 查看识别原文</summary>{{ evidence.originalText }}</details>
   </section>
 </template>
 
 <style scoped>
 .evidence { grid-template-columns: minmax(0, 1fr); margin-block: 1rem; display: grid; gap: .8rem; }
-img, video { max-width: 100%; max-height: 40vh; margin: auto; }
-textarea { width: 100%; padding: 1rem; border: 1px solid #c7d6d3; border-radius: 12px; font: inherit; }
+img, video { width: 100%; max-height: 60vh; object-fit: contain; margin: auto; }
+video { background: #101827; }
 button { justify-self: start; }
 </style>

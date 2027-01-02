@@ -222,6 +222,12 @@
             <artifactId>langchain4j-embeddings-all-minilm-l6-v2</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.github.houbb</groupId>
+            <artifactId>opencc4j</artifactId>
+            <version>1.14.0</version>
+        </dependency>
+
         <!-- JWT 依赖（api 编译时，impl/jackson runtime；artifactId 必须为 jjwt-*） -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

@@ -43,7 +43,7 @@ public class WorkspaceService {
                 + (section == null ? "" : " AND section_name=?")
                 + (history ? "" : " AND invalidated_by IS NULL") + " ORDER BY id";
         return db.query(sql, (rs, n) -> {
-            Item item = decode(rs.getString(1));
+            Item item = MaterialImport.readableSource(decode(rs.getString(1)));
             return new Entry(item, item.kind().section, rs.getTimestamp(2).toInstant(), rs.getString(3));
         }, section == null ? new Object[]{session} : new Object[]{session, section.name()});
     }

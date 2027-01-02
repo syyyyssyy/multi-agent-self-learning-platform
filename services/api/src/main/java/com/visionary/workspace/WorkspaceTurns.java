@@ -19,8 +19,8 @@ import static com.visionary.workspace.WorkspaceService.*;
 /** Never hold the session lock during model calls. Re-check the snapshot at commit. */
 @Service
 public class WorkspaceTurns {
-    public record Options(String role,Integer minutes,Boolean allowTest,String provider,String apiKey,Boolean baseline) {
-        public Options(String role,Integer minutes,Boolean allowTest) { this(role,minutes,allowTest,null,null,false); }
+    public record Options(String role,Integer minutes,Boolean allowTest,String provider,String apiKey,Boolean baseline,List<String> sourceKeys) {
+        public Options(String role,Integer minutes,Boolean allowTest) { this(role,minutes,allowTest,null,null,false,null); }
         @Override public String toString() { return "Options[redacted]"; }
     }
     public record Result(String runId,String status,List<Entry> entries) {}
@@ -84,21 +84,24 @@ public class WorkspaceTurns {
         }
         if (Boolean.TRUE.equals(options.baseline())) body.put("baseline",true);
         var items=body.putArray("items");
-        boolean anySource=false,usable=false;
+        Set<String> sourceKeys=new HashSet<>();
+        if (options.sourceKeys()!=null) {
+            require("guide".equals(options.role()) && !Boolean.TRUE.equals(options.baseline())
+                    && !options.sourceKeys().isEmpty(),"请选择要提取知识点的资料");
+            snapshot.stream().map(Entry::item).filter(item -> item.kind()==Kind.SOURCE)
+                    .map(Item::key).forEach(sourceKeys::add);
+            require(sourceKeys.containsAll(options.sourceKeys()),"所选资料不在当前课程中");
+            sourceKeys.retainAll(options.sourceKeys());
+        }
         for (Entry entry:snapshot) {
             var item=entry.item();
-            if(item.kind()==Kind.SOURCE) {
-                anySource=true;
-                if(MaterialImport.pending(item)) continue;
-                usable=true;
-            }
+            if (!inScope(item,event,sourceKeys)) continue;
             if(item.kind()==Kind.DECISION) continue;
             com.fasterxml.jackson.databind.node.ObjectNode row=json.valueToTree(item);
             // The original (possibly incorrect) transcript must not leak via metadata.
             if(row.get("location") instanceof com.fasterxml.jackson.databind.node.ObjectNode loc) loc.remove("evidence");
             items.add(row);
         }
-        require(!anySource||usable,"请先核对至少一条课程材料");
         if (input.kind()==Kind.ANSWER)
             body.put("rubric",workspace.gradingKey(user,session,Role.DIAGNOSTICIAN,input.refs().get(0)));
         var key=new Turn(user,session,event);
@@ -113,6 +116,11 @@ public class WorkspaceTurns {
         } finally {
             active.remove(key,ticket);
         }
+    }
+
+    private static boolean inScope(Item item,String event,Collection<String> sourceKeys) {
+        return sourceKeys.isEmpty() || item.key().equals(event)
+                || (item.kind()==Kind.SOURCE && sourceKeys.contains(item.key()));
     }
 
     private JsonNode invoke(JsonNode body) {
@@ -143,7 +151,11 @@ public class WorkspaceTurns {
             require(run.matches("v3_[a-f0-9]{32}") && outputs.isArray() && !outputs.isEmpty() && outputs.size()<=32
                     && result.path("calls").isArray() && Set.of("completed","waiting").contains(status),"无效交付");
             var bindings=new HashMap<String,String>();
-            snapshot.forEach(e->bindings.put(e.item().key(),e.item().key()));
+            Set<String> scope=options.sourceKeys()==null?Set.of():new HashSet<>(options.sourceKeys());
+            for (Entry entry:snapshot) {
+                var item=entry.item();
+                if (inScope(item,input.key(),scope)) bindings.put(item.key(),item.key());
+            }
             var entries=new ArrayList<Entry>();
             var refs=new ArrayList<String>();
             refs.add(input.key());

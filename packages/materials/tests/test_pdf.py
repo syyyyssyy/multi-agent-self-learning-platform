@@ -95,5 +95,7 @@ def test_fast_mode_uses_ocr_only_for_sparse_pages(tmp_path, monkeypatch):
     parse_upload(path, tmp_path, {"fullPdf": True})
     assert len(calls) == 1
     monkeypatch.setattr("multimodal_plugin.parser.extract_page_text", lambda *args: "")
-    assert parse_upload(path, tmp_path)["segments"][0]["review_status"] == "needs_review"
+    row = parse_upload(path, tmp_path)["segments"][0]
+    assert row["method"] == "ocr"
+    assert "review_status" not in row
     assert len(calls) == 2
