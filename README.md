@@ -114,4 +114,11 @@ Pop-Location
 
 浏览器联调需先启动平台，设置测试账号 `E2E_USER`、`E2E_PASS` 和单段文字图片绝对路径 `E2E_FILE`。安装 Chrome 后设置 `E2E_CHANNEL=chrome`，在 apps/web 下运行 `npx playwright test tests/e2e/materials.spec.js`。测试会创建一门课程。可用 `E2E_SLIDES` 和 `E2E_VIDEO` 指定追加验证的 PPTX 和 MP4 文件。额外设置 `E2E_MODEL=1` 才会发出真实模型请求并消耗额度。
 
+## 实验记录
+
+- [动态调度 vs 固定轮询：最终对比实验报告](docs/experiments/fixed-polling-final-20270102.md)
+- [六角色真实单测记录](docs/experiments/six-role-tests-20270102.md)
+- [本次更新汇报（相对原仓库）](docs/experiments/update-summary-20270102.md)
+- [实验目录与原始 JSON](docs/experiments/README.md)
+
 本配置用于本机开发。发布前需另行配置生产鉴权、媒体保留策略及解析进程隔离。代码与素材来源见[项目说明](docs/ATTRIBUTION.md)和[许可文件](LICENSE)。

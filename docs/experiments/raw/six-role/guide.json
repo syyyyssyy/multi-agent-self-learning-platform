@@ -1,0 +1,175 @@
+{
+  "role": "guide",
+  "input": "请从这份材料中提取知识点，供我学习；只提取知识点，不出题、不排时间。",
+  "exercise": null,
+  "seconds": 4.97,
+  "runId": "v3_e7f620a9f48d4e4fb9b26399c859b1bf",
+  "status": "completed",
+  "calls": [
+    {
+      "role": "guide",
+      "stage": "guide",
+      "reason": "材料涵盖云计算判定、容器与虚拟机隔离差异及选型原则，可独立学习。",
+      "usage": {
+        "model": "deepseek-v4-1-flash-261214",
+        "requested_model": "deepseek-v4.1f-ark",
+        "input": 514,
+        "output": 675
+      },
+      "outputs": [
+        "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N1",
+        "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N2",
+        "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N3",
+        "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N4",
+        "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N5"
+      ],
+      "next": [],
+      "message": "材料涵盖云计算判定、容器与虚拟机隔离差异及选型原则，可独立学习。",
+      "id": 1,
+      "respond_to": null,
+      "pending": []
+    }
+  ],
+  "entries": [
+    {
+      "item": {
+        "key": "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N1",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "云计算系统的判定维度",
+        "content": "判断一个系统是否属于云计算，不能只看是否远程访问，更应看它是否具备共享资源池、统一控制、隔离机制和持续可观测能力；这些条件共同构成云计算系统的核心特征。",
+        "refs": [
+          "role-guide-1798878181436",
+          "src_7787c80c-21e8-3d8d-97bd-afb40d80fcdf"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_e7f620a9f48d4e4fb9b26399c859b1bf",
+        "quote": "云计算系统通过网络按需提供、统一管理并持续观察共享计算资源；判断关键不在“远程”，而在资源池、控制能力、隔离与可观测性。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:23:07Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N2",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "容器的隔离特点与适用条件",
+        "content": "容器依托操作系统级虚拟化隔离进程和资源，多个容器共用宿主机内核，因而启动较快、资源开销较小；适用于对轻量和效率要求较高、且隔离边界要求相对有限的场景。",
+        "refs": [
+          "role-guide-1798878181436",
+          "src_7787c80c-21e8-3d8d-97bd-afb40d80fcdf"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_e7f620a9f48d4e4fb9b26399c859b1bf",
+        "quote": "容器通过操作系统级虚拟化实现进程和资源隔离，所有容器共享宿主机内核，因此启动快、资源开销小，但隔离边界相对较弱。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:23:07Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N3",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "虚拟机的隔离特点与适用条件",
+        "content": "虚拟机由虚拟机监控器提供完整虚拟硬件，每台虚拟机拥有独立客户操作系统和内核，隔离边界更强；代价是启动较慢、资源开销较大，适合需要更强隔离或独立内核环境的场景。",
+        "refs": [
+          "role-guide-1798878181436",
+          "src_7787c80c-21e8-3d8d-97bd-afb40d80fcdf"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_e7f620a9f48d4e4fb9b26399c859b1bf",
+        "quote": "虚拟机通过虚拟机监控器提供完整虚拟硬件，每台虚拟机运行独立的客户操作系统和内核，隔离边界更强，但启动慢、资源开销大。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:23:07Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N4",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "容器与虚拟机的选型原则",
+        "content": "选型时应先判断应用是否需要不同内核或更强的隔离边界；若需要则倾向虚拟机，否则可在轻量性与隔离强度之间权衡后选择容器。",
+        "refs": [
+          "role-guide-1798878181436",
+          "src_7787c80c-21e8-3d8d-97bd-afb40d80fcdf"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_e7f620a9f48d4e4fb9b26399c859b1bf",
+        "quote": "选型时先确认应用是否需要不同内核或更强隔离边界，再在轻量与隔离之间权衡。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:23:07Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N5",
+        "kind": "INDEX",
+        "role": "GUIDE",
+        "title": "知识索引",
+        "content": "云计算系统的判定维度\n容器的隔离特点与适用条件\n虚拟机的隔离特点与适用条件\n容器与虚拟机的选型原则",
+        "refs": [
+          "role-guide-1798878181436",
+          "src_7787c80c-21e8-3d8d-97bd-afb40d80fcdf",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N1",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N2",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N3",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_e7f620a9f48d4e4fb9b26399c859b1bf",
+        "quote": null
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:23:07Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_e7f620a9f48d4e4fb9b26399c859b1bf_log",
+        "kind": "DECISION",
+        "role": "HARNESS",
+        "title": "协作记录",
+        "content": "{\"status\":\"completed\",\"baseline\":false,\"calls\":[{\"role\":\"guide\",\"stage\":\"guide\",\"reason\":\"材料涵盖云计算判定、容器与虚拟机隔离差异及选型原则，可独立学习。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":514,\"output\":675},\"outputs\":[\"v3_e7f620a9f48d4e4fb9b26399c859b1bf_N1\",\"v3_e7f620a9f48d4e4fb9b26399c859b1bf_N2\",\"v3_e7f620a9f48d4e4fb9b26399c859b1bf_N3\",\"v3_e7f620a9f48d4e4fb9b26399c859b1bf_N4\",\"v3_e7f620a9f48d4e4fb9b26399c859b1bf_N5\"],\"next\":[],\"message\":\"材料涵盖云计算判定、容器与虚拟机隔离差异及选型原则，可独立学习。\",\"id\":1,\"respond_to\":null,\"pending\":[]}]}",
+        "refs": [
+          "role-guide-1798878181436",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N1",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N2",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N3",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N4",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N5"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_e7f620a9f48d4e4fb9b26399c859b1bf",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:23:07Z",
+      "invalidatedBy": null
+    }
+  ]
+}

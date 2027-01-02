@@ -1,0 +1,49 @@
+{
+  "runId": "v3_813ee54240ea4584a8eb988f9122ba22",
+  "status": "completed",
+  "entries": [
+    {
+      "item": {
+        "key": "v3_813ee54240ea4584a8eb988f9122ba22_N1",
+        "kind": "REPLY",
+        "role": "COMPANION",
+        "title": "智能学伴",
+        "content": "最核心的区别是内核：容器共享宿主机内核，属于操作系统级虚拟化；虚拟机通过虚拟机监控器运行各自独立的客户操作系统和内核，属于硬件级虚拟化。因此容器更轻量、启动快，但隔离边界较弱；虚拟机隔离更强，但开销更大。",
+        "refs": [
+          "61207a47-80e0-46cc-bb5d-992fc0baa023"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_813ee54240ea4584a8eb988f9122ba22",
+        "quote": null
+      },
+      "section": "CHAT",
+      "createdAt": "2027-01-02T01:20:02Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_813ee54240ea4584a8eb988f9122ba22_log",
+        "kind": "DECISION",
+        "role": "HARNESS",
+        "title": "协作记录",
+        "content": "{\"status\":\"completed\",\"baseline\":false,\"calls\":[{\"role\":\"companion\",\"stage\":\"route\",\"reason\":\"纯概念问答，可直接依据资料答复，无需分派教师\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":643,\"output\":297},\"outputs\":[\"v3_813ee54240ea4584a8eb988f9122ba22_N1\"],\"next\":[],\"message\":\"最核心的区别是内核：容器共享宿主机内核，属于操作系统级虚拟化；虚拟机通过虚拟机监控器运行各自独立的客户操作系统和内核，属于硬件级虚拟化。因此容器更轻量、启动快，但隔离边界较弱；虚拟机隔离更强，但开销更大。\",\"id\":1,\"respond_to\":null,\"pending\":[],\"actions\":[]}]}",
+        "refs": [
+          "61207a47-80e0-46cc-bb5d-992fc0baa023",
+          "v3_813ee54240ea4584a8eb988f9122ba22_N1"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_813ee54240ea4584a8eb988f9122ba22",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T01:20:02Z",
+      "invalidatedBy": null
+    }
+  ]
+}

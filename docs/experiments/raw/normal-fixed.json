@@ -1,0 +1,399 @@
+{
+  "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+  "status": "waiting",
+  "entries": [
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N1",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "怎么判断是不是云计算",
+        "content": "云计算是通过网络按需提供、统一管理并持续观察共享计算资源的方式。判断时别只看“是不是远程访问”，而要看四点：资源能否集中成池（资源池）、能否统一调度管理（控制能力）、资源之间是否相互隔离（隔离），以及能否持续查看运行和用量（可观测性）。例如，只是从另一台电脑远程登录一台机器，并不算云计算。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "src_ba95c580-9a65-3314-81b6-101b8b4f6c86"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": "云计算系统通过网络按需提供、统一管理并持续观察共享计算资源；判断关键不在“远程”，而在资源池、控制能力、隔离与可观测性。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:25:09Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N2",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "容器的隔离特点",
+        "content": "容器通过操作系统级虚拟化隔离进程和资源，所有容器共享宿主机内核，因此启动快、开销小，但隔离边界相对较弱。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "src_ba95c580-9a65-3314-81b6-101b8b4f6c86"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": "容器通过操作系统级虚拟化实现进程和资源隔离，所有容器共享宿主机内核，因此启动快、资源开销小，但隔离边界相对较弱。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:25:09Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N3",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "虚拟机的隔离特点",
+        "content": "虚拟机由虚拟机监控器提供完整虚拟硬件，每台运行独立客户操作系统和内核，隔离边界更强，但启动较慢、资源开销较大。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "src_ba95c580-9a65-3314-81b6-101b8b4f6c86"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": "虚拟机通过虚拟机监控器提供完整虚拟硬件，每台虚拟机运行独立的客户操作系统和内核，隔离边界更强，但启动慢、资源开销大。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:25:09Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N4",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "容器与虚拟机怎么选",
+        "content": "选型时，先问应用是否需要不同内核或更强的隔离边界：需要，就更适合虚拟机；如果更看重轻量和快速启动，可优先考虑容器。本质上是在轻量性与隔离强度之间权衡。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "src_ba95c580-9a65-3314-81b6-101b8b4f6c86"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": "选型时先确认应用是否需要不同内核或更强隔离边界，再在轻量与隔离之间权衡。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N5",
+        "kind": "INDEX",
+        "role": "GUIDE",
+        "title": "知识索引",
+        "content": "怎么判断是不是云计算\n容器的隔离特点\n虚拟机的隔离特点\n容器与虚拟机怎么选",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "src_ba95c580-9a65-3314-81b6-101b8b4f6c86",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N1",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N2",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N3",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N6",
+        "kind": "REVIEW",
+        "role": "TUTOR",
+        "title": "可读性检查",
+        "content": "先看人话解释和具体对比，把“可观测性”“资源池”等术语说清楚，再进入选型。 已改写：怎么判断是不是云计算、容器与虚拟机怎么选",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N1",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N2",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N3",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N7",
+        "kind": "PLAN",
+        "role": "PLANNER",
+        "title": "云计算判别与隔离选型",
+        "content": "先辨析云计算四项判据，再对比容器与虚拟机隔离边界，最后用一题检验并回看薄弱点。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N1",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N2",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N3",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 15,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N8",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "云计算判据辨析",
+        "content": "对照远程登录与资源池、统一管理、隔离、可观测性，标出不满足项。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 4,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N9",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "隔离边界对比",
+        "content": "从内核是否共享、隔离强度、启动与开销三方面列出容器和虚拟机的差异。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 4,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N10",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "选型线索整理",
+        "content": "围绕是否需要不同内核或更强隔离，写出容器与虚拟机的选择条件。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 3,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N11",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "一题综合练习",
+        "content": "完成一道综合判断题，写明判据与权衡理由，再按概念回看并修正。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 4,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N12",
+        "kind": "REVIEW",
+        "role": "GUIDE",
+        "title": "计划核查",
+        "content": "规划与任务均与原始材料一致：云计算判据、容器与虚拟机共享内核及隔离差异、选型条件描述准确，综合练习符合时间安排。尚无学生作答，不作错误判断。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N7",
+          "src_ba95c580-9a65-3314-81b6-101b8b4f6c86"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N13",
+        "kind": "LESSON",
+        "role": "TUTOR",
+        "title": "从判据到选型：云计算、容器与虚拟机",
+        "content": "核心问题是把“远程访问”误当作云计算。云计算的关键是共享资源形成资源池，能统一调度控制，资源彼此隔离，并可持续观察运行与用量；仅远程登录一台独立机器不满足这些判据。\n\n示范：把多台服务器的计算资源汇成池，由平台按需分配，并能查看每份资源的运行状态，才体现资源池、控制、隔离与可观测性。对照反例是远程登录单台电脑，资源未被池化统一调度。\n\n容器共享宿主机内核，隔离进程与资源，启动快、开销小，但隔离边界较弱。虚拟机由监控器提供虚拟硬件，每台有独立客户操作系统和内核，隔离更强，启动和资源开销更大。\n\n选型先看是否需要不同内核或更强隔离边界：需要则选虚拟机；更重视轻量与快速启动则优先容器。本质是轻量性与隔离强度的权衡。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N1",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N2",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N3",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "LESSONS",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N14",
+        "kind": "QUIZ",
+        "role": "ASSESSOR",
+        "title": "容器与虚拟机选型判断",
+        "content": "某团队要部署两类服务：甲需不同操作系统内核且隔离要求高；乙更看重快速启动和轻量。请分别判断甲、乙更适合容器还是虚拟机，并说明关键依据。提交不超过80字。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "PRACTICE",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_N15",
+        "kind": "REPLY",
+        "role": "COMPANION",
+        "title": "智能学伴",
+        "content": "本轮已按15分钟整理：先辨析云计算判据，再对照容器与虚拟机的隔离差异，最后完成一道短情境选型练习。请打开本轮成果，先看要点再独立作答，完成后继续检验。",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N1",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N2",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N3",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N4",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N5",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N6",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N7",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N8",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N9",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N10",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N11",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N12",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N13",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N14"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "CHAT",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_49b9f0ff4ab94f698590160cf6b15812_log",
+        "kind": "DECISION",
+        "role": "HARNESS",
+        "title": "协作记录",
+        "content": "{\"status\":\"waiting\",\"baseline\":true,\"calls\":[{\"role\":\"guide\",\"stage\":\"guide\",\"reason\":\"材料围绕云、容器、虚拟机及选型，概念边界清晰，可独立学习。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":616,\"output\":863},\"outputs\":[\"v3_49b9f0ff4ab94f698590160cf6b15812_N1\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N2\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N3\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N4\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N5\"],\"next\":[\"clarity\",\"planner\",\"audit\",\"tutor\",\"assessor\",\"reply\"],\"message\":\"先解决“云计算等于远程访问”的误区，再厘清容器与虚拟机的隔离边界和选型条件。\",\"id\":1,\"respond_to\":null,\"pending\":[]},{\"role\":\"tutor\",\"stage\":\"clarity\",\"reason\":\"部分术语未解释，选型依据偏抽象，初学易卡住。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":762,\"output\":1564},\"outputs\":[\"v3_49b9f0ff4ab94f698590160cf6b15812_N6\"],\"next\":[\"planner\",\"audit\",\"tutor\",\"assessor\",\"reply\"],\"message\":\"先看人话解释和具体对比，把“可观测性”“资源池”等术语说清楚，再进入选型。\",\"id\":2,\"respond_to\":1,\"pending\":[],\"verdict\":\"revise\"},{\"role\":\"planner\",\"stage\":\"planner\",\"reason\":\"先消除远程访问等同云计算的误解，再建立隔离对比与选型依据，并以练习检验。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":872,\"output\":1435},\"outputs\":[\"v3_49b9f0ff4ab94f698590160cf6b15812_N7\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N8\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N9\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N10\",\"v3_49b9f0ff4ab94f698590160cf6b15812_N11\"],\"next\":[\"audit\",\"tutor\",\"assessor\",\"reply\"],\"message\":\"导师建议先讲清术语再选型；建议将四项判据嵌入远程登录对照，再用一题检验。\",\"id\":3,\"respond_to\":2,\"pending\":[]},{\"role\":\"guide\",\"stage\":\"audit\",\"reason\":\"任务陈述与原始材料一致，未发现事实性冲突。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":996,\"output\":302},\"outputs\":[\"v3_49b9f0ff4ab94f698590160cf6b15812_N12\"],\"next\":[\"tutor\",\"assessor\",\"reply\"],\"message\":\"规划与任务均与原始材料一致：云计算判据、容器与虚拟机共享内核及隔离差异、选型条件描述准确，综合练习符合时间安排。尚无学生作答，不作错误判断。\",\"id\":4,\"respond_to\":3,\"pending\":[],\"action\":\"approve\"},{\"role\":\"tutor\",\"stage\":\"tutor\",\"reason\":\"以远程登录反例澄清判据，并用容器与虚拟机对照支撑选型。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":1081,\"output\":1573},\"outputs\":[\"v3_49b9f0ff4ab94f698590160cf6b15812_N13\"],\"next\":[\"assessor\",\"reply\"],\"message\":\"先解决“远程即云”混淆。前面认可综合练习，但当前不布置题目，改为远程登录反例与容器、虚拟机对照。\",\"id\":5,\"respond_to\":4,\"pending\":[]},{\"role\":\"assessor\",\"stage\":\"assessor\",\"reason\":\"考查在隔离需求与轻量快速启动之间做容器或虚拟机选型。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":1143,\"output\":1266},\"outputs\":[\"v3_49b9f0ff4ab94f698590160cf6b15812_N14\"],\"next\":[\"reply\"],\"message\":\"为解决选型混淆，前面只做对照不足以检验迁移，建议保留一题短情境练习，练容器与虚拟机的选型判断。\",\"id\":6,\"respond_to\":5,\"pending\":[]},{\"role\":\"companion\",\"stage\":\"reply\",\"reason\":\"依据本轮学习目标与材料范围，引导学生查看成果并独立练习。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":1023,\"output\":397},\"outputs\":[\"v3_49b9f0ff4ab94f698590160cf6b15812_N15\"],\"next\":[],\"message\":\"本轮已按15分钟整理：先辨析云计算判据，再对照容器与虚拟机的隔离差异，最后完成一道短情境选型练习。请打开本轮成果，先看要点再独立作答，完成后继续检验。\",\"id\":7,\"respond_to\":6,\"pending\":[]}]}",
+        "refs": [
+          "d3d1b026-6b37-41cb-9948-49cb70e6a8cc",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N1",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N2",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N3",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N4",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N5",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N6",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N7",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N8",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N9",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N10",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N11",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N12",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N13",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N14",
+          "v3_49b9f0ff4ab94f698590160cf6b15812_N15"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_49b9f0ff4ab94f698590160cf6b15812",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:25:10Z",
+      "invalidatedBy": null
+    }
+  ]
+}

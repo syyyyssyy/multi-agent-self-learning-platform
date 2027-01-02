@@ -1,0 +1,75 @@
+{
+  "role": "assessor",
+  "input": "请根据已学内容出一道练习题，题干不要包含答案；只出题。",
+  "exercise": null,
+  "seconds": 5.66,
+  "runId": "v3_53a44dec591f4e59b14b8d62bb85d825",
+  "status": "waiting",
+  "calls": [
+    {
+      "role": "assessor",
+      "stage": "assessor",
+      "reason": "考查容器与虚拟机选型原则及中间判断步骤。",
+      "usage": {
+        "model": "deepseek-v4-1-flash-261214",
+        "requested_model": "deepseek-v4.1f-ark",
+        "input": 660,
+        "output": 793
+      },
+      "outputs": [
+        "v3_53a44dec591f4e59b14b8d62bb85d825_N1"
+      ],
+      "next": [],
+      "message": "考查容器与虚拟机选型原则及中间判断步骤。",
+      "id": 1,
+      "respond_to": null,
+      "pending": []
+    }
+  ],
+  "entries": [
+    {
+      "item": {
+        "key": "v3_53a44dec591f4e59b14b8d62bb85d825_N1",
+        "kind": "QUIZ",
+        "role": "ASSESSOR",
+        "title": "容器与虚拟机选型辨析",
+        "content": "某团队要部署两个服务：甲需独立内核和强隔离，乙追求轻量高并发。请分别选择容器或虚拟机，并写出选型时先追问的两个关键判断步骤。提交：选择结果与简要理由。",
+        "refs": [
+          "role-assessor-1798878203122",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_53a44dec591f4e59b14b8d62bb85d825",
+        "quote": null
+      },
+      "section": "PRACTICE",
+      "createdAt": "2027-01-02T00:23:28Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_53a44dec591f4e59b14b8d62bb85d825_log",
+        "kind": "DECISION",
+        "role": "HARNESS",
+        "title": "协作记录",
+        "content": "{\"status\":\"waiting\",\"baseline\":false,\"calls\":[{\"role\":\"assessor\",\"stage\":\"assessor\",\"reason\":\"考查容器与虚拟机选型原则及中间判断步骤。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":660,\"output\":793},\"outputs\":[\"v3_53a44dec591f4e59b14b8d62bb85d825_N1\"],\"next\":[],\"message\":\"考查容器与虚拟机选型原则及中间判断步骤。\",\"id\":1,\"respond_to\":null,\"pending\":[]}]}",
+        "refs": [
+          "role-assessor-1798878203122",
+          "v3_53a44dec591f4e59b14b8d62bb85d825_N1"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_53a44dec591f4e59b14b8d62bb85d825",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:23:28Z",
+      "invalidatedBy": null
+    }
+  ]
+}

@@ -1,0 +1,399 @@
+{
+  "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+  "status": "waiting",
+  "entries": [
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "云计算看什么：不只是远程访问",
+        "content": "云计算通过网络按需提供、统一管理并持续观察共享的计算资源。判断时不能只看能否远程访问，还要看：资源是否集中成共享池、能否统一控制、使用者之间是否隔离、运行状态是否可观察。这些判据用于识别和评价云系统。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "src_bdca9193-05c1-3724-97f6-1910b10c985f"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": "云计算系统通过网络按需提供、统一管理并持续观察共享计算资源；判断关键不在“远程”，而在资源池、控制能力、隔离与可观测性。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "容器隔离：轻量但边界较弱",
+        "content": "容器由操作系统负责把进程和资源隔开，多个容器共用宿主机内核，所以启动较快、占用资源较少，但隔离边界相对较弱。它适合需要轻量隔离、快速部署，且不要求独立内核的场景。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "src_bdca9193-05c1-3724-97f6-1910b10c985f"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": "容器通过操作系统级虚拟化实现进程和资源隔离，所有容器共享宿主机内核，因此启动快、资源开销小，但隔离边界相对较弱。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "虚拟机隔离：独立内核、边界更强",
+        "content": "虚拟机由虚拟机监控器（负责创建和管理虚拟机的软件）提供虚拟硬件，每台虚拟机运行自己的操作系统和内核，因此隔离边界更强，但启动较慢、资源开销较大。它适合需要独立内核或更强隔离边界的场景。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "src_bdca9193-05c1-3724-97f6-1910b10c985f"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": "虚拟机通过虚拟机监控器提供完整虚拟硬件，每台虚拟机运行独立的客户操作系统和内核，隔离边界更强，但启动慢、资源开销大。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4",
+        "kind": "CONCEPT",
+        "role": "GUIDE",
+        "title": "容器与虚拟机怎么选",
+        "content": "选容器还是虚拟机，先确认应用是否需要不同内核或更强的隔离边界，再在轻量性与隔离强度之间权衡。比如，需要独立内核时更适合虚拟机；只要求轻量隔离和快速部署时，可考虑容器。适用于比较两种部署方案。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "src_bdca9193-05c1-3724-97f6-1910b10c985f"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": "选型时先确认应用是否需要不同内核或更强隔离边界，再在轻量与隔离之间权衡。"
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N5",
+        "kind": "INDEX",
+        "role": "GUIDE",
+        "title": "知识索引",
+        "content": "云计算看什么：不只是远程访问\n容器隔离：轻量但边界较弱\n虚拟机隔离：独立内核、边界更强\n容器与虚拟机怎么选",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "src_bdca9193-05c1-3724-97f6-1910b10c985f",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "KNOWLEDGE",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N6",
+        "kind": "REVIEW",
+        "role": "TUTOR",
+        "title": "可读性检查",
+        "content": "部分条目术语偏多，已把判据和选型改得更直白，并补上对比例子。 已改写：云计算看什么：不只是远程访问、容器隔离：轻量但边界较弱、虚拟机隔离：独立内核、边界更强、容器与虚拟机怎么选",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7",
+        "kind": "PLAN",
+        "role": "PLANNER",
+        "title": "十五分钟云计算判据与隔离选型",
+        "content": "先补可观测性与隔离判据，再用对比、选型和自测形成选型判断。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 15,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N8",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "核心判据",
+        "content": "围绕共享资源池、统一管理、隔离和可观测性整理云计算识别要点。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 4,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N9",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "隔离对比",
+        "content": "从启动速度、资源开销、内核与隔离边界四栏制作容器和虚拟机对比表。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 4,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N10",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "选型演练",
+        "content": "按独立内核、隔离强度、轻量性的优先顺序，针对假设场景演练选型。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 3,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N11",
+        "kind": "TASK",
+        "role": "PLANNER",
+        "title": "自测练习",
+        "content": "独立完成一道选型自测，先列判据再写选择及权衡理由。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": 4,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "PATH",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N12",
+        "kind": "REVIEW",
+        "role": "GUIDE",
+        "title": "计划核查",
+        "content": "草案与原始材料一致：云判据覆盖资源池、统一管理、隔离与可观测性，容器与虚拟机对比及选型顺序未误述，任务时长合计十五分钟。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7",
+          "src_bdca9193-05c1-3724-97f6-1910b10c985f"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N13",
+        "kind": "LESSON",
+        "role": "TUTOR",
+        "title": "云判据与容器、虚拟机选型",
+        "content": "判断云系统不能只看能否远程访问，还要看四件事：资源是否集中成共享池、能否统一管理、使用者之间是否隔离、运行状态是否可观察。这四项共同构成识别云系统的基本判据。\n容器由操作系统隔开进程和资源，多个容器共享宿主机内核，启动快、开销小，但隔离边界较弱；虚拟机由虚拟机监控器提供虚拟硬件，每台运行自己的操作系统和内核，隔离更强，但启动较慢、开销较大。\n选型顺序：先确认应用是否需要不同内核或更强隔离边界。需要，选虚拟机；不需要，再在轻量与隔离强度间权衡，可考虑容器。\n示范：若一个服务依赖宿主机没有的内核版本，且必须与相邻服务强隔离，应选虚拟机，尽管启动慢。若多个实例只需快速上线、共享内核可接受，则可考虑容器。\n常见困难是只记“容器快”。换例：当应用需要宿主机未开启的内核功能且无法改动宿主机时，速度不再是首要依据，独立内核和隔离边界决定选虚拟机。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "LESSONS",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N14",
+        "kind": "QUIZ",
+        "role": "ASSESSOR",
+        "title": "先判需求再选部署方式",
+        "content": "某团队要在同一台服务器上部署多个互不信任的小工具，每个工具都需自己的操作系统内核和较强隔离，同时希望启动快、资源省。请先写出应核对的关键需求，再在容器与虚拟机间选择并说明取舍。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "PRACTICE",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N15",
+        "kind": "REPLY",
+        "role": "COMPANION",
+        "title": "智能学伴",
+        "content": "十五分钟材料已备好：先看云的判断要点，再对比容器与虚拟机的隔离差异和选型顺序，最后独立完成一道练习，请先写出关键需求。",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N5",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N6",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N9",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N10",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N11",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N12",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N13",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N14"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "CHAT",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_abf3dc1f9efe48e3b446c3bb87e640e3_log",
+        "kind": "DECISION",
+        "role": "HARNESS",
+        "title": "协作记录",
+        "content": "{\"status\":\"waiting\",\"baseline\":false,\"calls\":[{\"role\":\"companion\",\"stage\":\"route\",\"reason\":\"15分钟内需提炼概念、排时间、出讲义并配一道练习。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":635,\"output\":365},\"outputs\":[],\"next\":[\"guide\"],\"message\":\"先由引导教师提炼资源池与隔离要点，规划教师排15分钟，讲义教师与测评教师配套一道选型题。\",\"id\":1,\"respond_to\":null,\"pending\":[\"planner\",\"tutor\",\"assessor\"],\"actions\":[\"guide\",\"planner\",\"tutor\",\"assessor\"]},{\"role\":\"guide\",\"stage\":\"guide\",\"reason\":\"材料区分云计算判据、容器与虚拟机隔离差异及选型权衡，均可独立学习。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":674,\"output\":2288},\"outputs\":[\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N5\"],\"next\":[\"clarity\"],\"message\":\"要解决资源池与隔离范围偏窄的问题：上一条建议聚焦资源池与隔离，建议补充可观测性与选型权衡，避免只记远程概念。\",\"id\":2,\"respond_to\":1,\"pending\":[\"planner\",\"tutor\",\"assessor\"]},{\"role\":\"tutor\",\"stage\":\"clarity\",\"reason\":\"术语解释不足、选型缺例子，学生不易一眼读懂。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":866,\"output\":1401},\"outputs\":[\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N6\"],\"next\":[\"planner\"],\"message\":\"部分条目术语偏多，已把判据和选型改得更直白，并补上对比例子。\",\"id\":3,\"respond_to\":2,\"pending\":[\"tutor\",\"assessor\"],\"verdict\":\"revise\"},{\"role\":\"planner\",\"stage\":\"planner\",\"reason\":\"补充可观测性与选型权衡，按十五分钟安排概念、对比、选型与练习。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":985,\"output\":2048},\"outputs\":[\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N8\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N9\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N10\",\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N11\"],\"next\":[\"audit\"],\"message\":\"要解决云判据偏窄：采纳补充可观测性的建议，并把隔离对比、选型权衡和自练排进十五分钟。\",\"id\":4,\"respond_to\":2,\"pending\":[\"tutor\",\"assessor\"]},{\"role\":\"guide\",\"stage\":\"audit\",\"reason\":\"任务覆盖核心判据，对比与选型均依原文，时长分配相符。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":1067,\"output\":796},\"outputs\":[\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N12\"],\"next\":[\"tutor\"],\"message\":\"草案与原始材料一致：云判据覆盖资源池、统一管理、隔离与可观测性，容器与虚拟机对比及选型顺序未误述，任务时长合计十五分钟。\",\"id\":5,\"respond_to\":4,\"pending\":[\"assessor\"],\"action\":\"approve\"},{\"role\":\"tutor\",\"stage\":\"tutor\",\"reason\":\"依据原始材料，先立四项云判据，再用内核需求对照隔离边界，并换例纠正常见误判。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":1124,\"output\":1616},\"outputs\":[\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N13\"],\"next\":[\"assessor\"],\"message\":\"同意判据覆盖四项。讲义先聚焦选型顺序与换例，练习由评估角色承接，避免概念与练习挤在一起。\",\"id\":6,\"respond_to\":5,\"pending\":[]},{\"role\":\"assessor\",\"stage\":\"assessor\",\"reason\":\"考查部署选型时先核对内核与隔离需求、再权衡轻量快速性的判断顺序。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":1188,\"output\":2065},\"outputs\":[\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N14\"],\"next\":[\"reply\"],\"message\":\"按先练选型顺序的建议，题目要求先写关键需求，再作选择并说明取舍。\",\"id\":7,\"respond_to\":6,\"pending\":[]},{\"role\":\"companion\",\"stage\":\"reply\",\"reason\":\"按学生需求组织学习并保留练习，不泄露答案。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":1090,\"output\":292},\"outputs\":[\"v3_abf3dc1f9efe48e3b446c3bb87e640e3_N15\"],\"next\":[],\"message\":\"十五分钟材料已备好：先看云的判断要点，再对比容器与虚拟机的隔离差异和选型顺序，最后独立完成一道练习，请先写出关键需求。\",\"id\":8,\"respond_to\":7,\"pending\":[]}]}",
+        "refs": [
+          "13ad881f-9bec-414d-9bad-d6ac11b6ebf8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N1",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N2",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N3",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N4",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N5",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N6",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N7",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N8",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N9",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N10",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N11",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N12",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N13",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N14",
+          "v3_abf3dc1f9efe48e3b446c3bb87e640e3_N15"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_abf3dc1f9efe48e3b446c3bb87e640e3",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:21:59Z",
+      "invalidatedBy": null
+    }
+  ]
+}

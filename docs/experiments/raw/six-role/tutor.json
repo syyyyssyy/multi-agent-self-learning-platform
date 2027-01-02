@@ -1,0 +1,78 @@
+{
+  "role": "tutor",
+  "input": "请只讲解「容器和虚拟机怎么选」这个知识点，给我一份能独立阅读的短讲义，不出题。",
+  "exercise": null,
+  "seconds": 6.28,
+  "runId": "v3_628f99f79fd84def9f8af28a3f9a3995",
+  "status": "completed",
+  "calls": [
+    {
+      "role": "tutor",
+      "stage": "tutor",
+      "reason": "围绕内核与隔离需求选型，以具体应用场景说明权衡。",
+      "usage": {
+        "model": "deepseek-v4-1-flash-261214",
+        "requested_model": "deepseek-v4.1f-ark",
+        "input": 743,
+        "output": 875
+      },
+      "outputs": [
+        "v3_628f99f79fd84def9f8af28a3f9a3995_N1"
+      ],
+      "next": [],
+      "message": "围绕内核与隔离需求选型，以具体应用场景说明权衡。",
+      "id": 1,
+      "respond_to": null,
+      "pending": []
+    }
+  ],
+  "entries": [
+    {
+      "item": {
+        "key": "v3_628f99f79fd84def9f8af28a3f9a3995_N1",
+        "kind": "LESSON",
+        "role": "TUTOR",
+        "title": "容器和虚拟机怎么选",
+        "content": "容器和虚拟机怎么选，关键不是先比较“谁更快”，而是先看应用对内核和隔离边界的要求。\n\n容器共享宿主机内核，隔离的是进程和资源，启动快、开销小；虚拟机由虚拟机监控器提供虚拟硬件，每台都有独立客户操作系统和内核，隔离更强，但启动慢、开销大。\n\n示范：同一个数据分析服务，若只运行一套固定依赖、团队可接受与同机其他服务共享内核，可优先选容器，便于快速扩容；若它依赖特定内核版本，或要承载来源不同的租户数据，需要更强隔离，则选虚拟机。前者胜在轻量，后者胜在边界清晰。\n\n可操作的判断顺序是：先判断是否需要不同内核或更强隔离；需要则倾向虚拟机，不需要再在轻量与隔离之间权衡。不要只凭“远程访问”或启动速度作决定，而要把资源池、控制、隔离和可观测性放在同一张选型清单里。",
+        "refs": [
+          "role-tutor-1798878196665",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N1",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N2",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N3",
+          "v3_e7f620a9f48d4e4fb9b26399c859b1bf_N4"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_628f99f79fd84def9f8af28a3f9a3995",
+        "quote": null
+      },
+      "section": "LESSONS",
+      "createdAt": "2027-01-02T00:23:23Z",
+      "invalidatedBy": null
+    },
+    {
+      "item": {
+        "key": "v3_628f99f79fd84def9f8af28a3f9a3995_log",
+        "kind": "DECISION",
+        "role": "HARNESS",
+        "title": "协作记录",
+        "content": "{\"status\":\"completed\",\"baseline\":false,\"calls\":[{\"role\":\"tutor\",\"stage\":\"tutor\",\"reason\":\"围绕内核与隔离需求选型，以具体应用场景说明权衡。\",\"usage\":{\"model\":\"deepseek-v4-1-flash-261214\",\"requested_model\":\"deepseek-v4.1f-ark\",\"input\":743,\"output\":875},\"outputs\":[\"v3_628f99f79fd84def9f8af28a3f9a3995_N1\"],\"next\":[],\"message\":\"围绕内核与隔离需求选型，以具体应用场景说明权衡。\",\"id\":1,\"respond_to\":null,\"pending\":[]}]}",
+        "refs": [
+          "role-tutor-1798878196665",
+          "v3_628f99f79fd84def9f8af28a3f9a3995_N1"
+        ],
+        "replaces": null,
+        "location": null,
+        "minutes": null,
+        "hinted": false,
+        "runId": "v3_628f99f79fd84def9f8af28a3f9a3995",
+        "quote": null
+      },
+      "section": "COLLABORATION",
+      "createdAt": "2027-01-02T00:23:23Z",
+      "invalidatedBy": null
+    }
+  ]
+}
