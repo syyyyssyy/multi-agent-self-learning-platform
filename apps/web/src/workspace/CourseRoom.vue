@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import { active, mentors, kinds, position, rounds, tasks } from "./courses";
 import { renderSimpleMarkdown } from "../utils/simpleMarkdown";
 import SourceEvidence from "./SourceEvidence.vue";
+import { sourceAtTime } from "./videoTimeline.js";
 import GroupFeed from "./GroupFeed.vue";
 import Art from "./Art.vue";
 import Ico from "./Ico.vue";
@@ -135,7 +136,18 @@ const explanation = computed(() => current.value?.kind === "SOURCE"
   ? related.value.findLast(i => i.kind === "LESSON") || related.value.at(-1)
   : current.value);
 const sourcePane = ref();
-watch(() => selectedSource.value?.key, () => sourcePane.value?.scrollTo(0,0));
+const seekRevision = ref(0);
+const videoTimeline = computed(() => {
+  const hash = selectedSource.value?.location?.evidence?.contentSha256;
+  return hash ? originals.value.filter(i => i.location?.media === "video" &&
+    i.location.evidence?.contentSha256 === hash) : [];
+});
+function followPlayback(time) {
+  if (tab.value !== "原课") return;
+  const segment = sourceAtTime(videoTimeline.value, time);
+  if (segment && segment.key !== selectedSource.value?.key) chosen.value = segment;
+}
+watch(tab, () => sourcePane.value?.scrollTo(0,0));
 function consult(group = process.value) {
   process.value = group;
   chatOpen.value = true;
@@ -158,6 +170,8 @@ function show(i) {
   if (props.page !== "room") return emit("go", "room", c.value, i);
   tab.value = Object.keys(tabs).find((k) => tabs[k].includes(i.kind)) || "";
   chosen.value = i;
+  seekRevision.value++;
+  sourcePane.value?.scrollTo(0, 0);
   nextTick(() => {
     article.value?.scrollTo(0, 0);
     article.value?.scrollIntoView({ block: "nearest" });
@@ -167,6 +181,7 @@ if (props.page === "room" && route.query.item) show(lookup(route.query.item));
 function open(t) {
   tab.value = t;
   chosen.value = null;
+  seekRevision.value++;
   article.value?.scrollTo(0, 0);
 }
 function name(r) {
@@ -510,7 +525,7 @@ const actionName = (key) =>
             <strong>{{ position(selectedSource) }}</strong>
             <small v-if="!items.includes(selectedSource)"> · 历史版本</small>
             <small v-else-if="!sources.length"> · 自由浏览，当前内容未关联出处</small>
-            <SourceEvidence :item="selectedSource" :course="c" :active="items.includes(selectedSource)" @reviewed="reviewed" />
+            <SourceEvidence :item="selectedSource" :course="c" :active="items.includes(selectedSource)" :seek-revision="seekRevision" @playback-time="followPlayback" @reviewed="reviewed" />
             <button v-if="!pending(selectedSource) && items.includes(selectedSource)" class="outline" @click="explainSource">
               {{ c.sample ? "新建课程并讲解" : "请导师讲解这段" }}
             </button>

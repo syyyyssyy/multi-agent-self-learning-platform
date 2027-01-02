@@ -52,7 +52,8 @@ test("登录、解析、核对并在刷新后追溯原文", async ({ page }) => 
   for (const file of [process.env.E2E_SLIDES, process.env.E2E_VIDEO].filter(Boolean)) {
     await page.getByText("追加资料", { exact: true }).click();
     await page.locator('input[type="file"]').setInputFiles(path.resolve(file));
-    await expect(page.getByRole("dialog").getByText(/个片段/)).toBeVisible({ timeout: 180000 });
+    const summary = page.getByRole("dialog").getByText(/个片段/);
+    await expect(summary).toContainText(path.basename(file), { timeout: 180000 });
     await page.getByText("添加到当前课程").click();
     if (file === process.env.E2E_SLIDES) {
       await expect(page.locator(".reader strong").first()).toContainText("PPT 第 1 页");
@@ -78,6 +79,15 @@ test("登录、解析、核对并在刷新后追溯原文", async ({ page }) => 
         const options = await page.getByLabel("选择原课片段").locator("option").evaluateAll(nodes =>
           nodes.filter(o => o.textContent.includes("视频 ") && o.textContent.includes("–")).map(o => o.value));
         if (options.length > 1) {
+          const choice = page.getByLabel("选择原课片段");
+          const label = await choice.locator("option").evaluateAll((nodes, key) =>
+            nodes.find(option => option.value === key).textContent, options[1]);
+          const [, startTime, endTime] = label.match(/视频 ([\d.]+)–([\d.]+) 秒/);
+          const target = (Number(startTime) + Number(endTime)) / 2;
+          await video.evaluate((v, time) => { v.currentTime = time; }, target);
+          await expect(choice).toHaveValue(options[1]);
+          await expect(page.locator(".original > strong").first()).toContainText(startTime);
+          await expect(page.getByLabel("核对片段")).not.toHaveValue("");
           await page.getByLabel("选择原课片段").selectOption(options[1]);
           const range = (await page.locator(".original > strong").innerText()).match(/[\d.]+/g).map(Number);
           await expect.poll(() => video.evaluate(v => v.currentTime)).toBeCloseTo(range[0], 1);
