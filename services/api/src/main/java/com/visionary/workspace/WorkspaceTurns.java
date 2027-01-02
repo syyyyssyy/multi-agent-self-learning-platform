@@ -176,7 +176,8 @@ public class WorkspaceTurns {
             var calls=audit.putArray("calls");
             for (var call:result.path("calls")) {
                 var clean=calls.addObject();
-                for(String field:List.of("role","stage","reason","usage","outputs","next","error","withdrawn","message","id","respond_to","pending"))
+                for(String field:List.of("role","stage","reason","usage","outputs","next","error","withdrawn","message","id","respond_to","pending",
+                        "action","verdict","actions","hinted"))
                     if(call.has(field)) clean.set(field,call.get(field));
             }
             entries.add(workspace.publish(user,session,new Item(run+"_log",Kind.DECISION,Role.HARNESS,

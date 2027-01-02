@@ -69,6 +69,9 @@ class DiscussionTests(IsolatedAsyncioTestCase):
              REPLY],rubric="私有细则")
         self.assertEqual([c["stage"] for c in out["calls"]],
                          ["diagnostician","review","reply"])
+        self.assertEqual(out["calls"][0]["verdict"],"ambiguous")
+        self.assertFalse(out["calls"][0]["hinted"])
+        self.assertEqual(out["calls"][1]["action"],"clarify")
         self.assertIn("CLARIFY",[i["kind"] for i in out["outputs"]])
         clarify=next(i for i in out["outputs"] if i["kind"]=="CLARIFY")
         self.assertIn("请说明",clarify["content"])
@@ -103,6 +106,14 @@ class DiscussionTests(IsolatedAsyncioTestCase):
                          ["guide","tutor","planner","guide","tutor","assessor","companion"])
         self.assertFalse(any(c["stage"]=="route" for c in out["calls"]))
 
+    async def test_decision_fields_are_recorded(self):
+        out=await self.simulate([SOURCE,USER],
+            [dict(actions=["guide","planner","tutor"]),GUIDE,CLARITY_PASS,PLAN,OK,TUTOR,REPLY],
+            minutes=5)
+        self.assertEqual(out["calls"][0]["actions"],["guide","planner","tutor"])
+        self.assertEqual(out["calls"][2]["verdict"],"pass")
+        self.assertEqual(out["calls"][4]["action"],"approve")
+
     async def test_fixed_polling_answer_does_not_branch_on_verdict(self):
         out=await self.simulate([SOURCE,CONCEPT,QUESTION,ANSWER],
             [dict(GRADE,verdict="difficulty"),TUTOR,PLAN,OK,
@@ -130,3 +141,35 @@ class ModelScopeTests(IsolatedAsyncioTestCase):
                 await v3_api.discuss({"ticket":"t", "generation":{"provider":"qwen-plus","key":"test-key"}}, "test")
         self.assertEqual(observed, [{"ticket"}, (model.PROVIDERS["qwen-plus"],"qwen-plus","test-key")])
         self.assertIsNone(model.generation.get())
+
+    async def test_turn_requests_can_overlap(self):
+        from unittest.mock import patch
+        import asyncio, v3_api
+        running = 0
+        peak = 0
+        class Probe:
+            def __init__(self, payload, **kwargs):
+                pass
+            async def run(self):
+                nonlocal running, peak
+                running += 1
+                peak = max(peak, running)
+                await asyncio.sleep(0.05)
+                running -= 1
+                return {"ok": True}
+        with patch.dict("os.environ", {"WORKSPACE_AGENT_TOKEN": "test"}), patch.object(v3_api, "Discussion", Probe):
+            await asyncio.gather(
+                v3_api.discuss({"ticket": "a"}, "test"),
+                v3_api.discuss({"ticket": "b"}, "test"),
+            )
+        self.assertEqual(peak, 2)
+
+    async def test_deadline_stops_before_next_model_call(self):
+        from v3 import Team
+        from test_v3 import SOURCE, USER
+        async def fail(prompt, ctx):
+            raise AssertionError("模型不应在超时后继续被调用")
+        team = Team(dict(items=[SOURCE, USER], event="u"), fail)
+        team.deadline = 0
+        with self.assertRaises(TimeoutError):
+            await team.run()

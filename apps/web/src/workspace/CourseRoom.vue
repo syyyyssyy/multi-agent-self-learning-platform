@@ -324,6 +324,20 @@ const actionName = (key) =>
     report: "学习报告",
     reply: "学伴汇总",
   })[key] || name(key);
+function decisionLabel(a) {
+  if (a.verdict) {
+    if (a.stage === "clarity") return a.verdict === "pass" ? "可读性通过" : "可读性改写";
+    return { passed: "诊断通过", difficulty: "需要补学", ambiguous: "证据不足" }[a.verdict] || a.verdict;
+  }
+  if (a.action) {
+    if (a.stage === "audit") return a.action === "approve" ? "核查通过" : "要求修订";
+    if (a.stage === "review") return a.action === "clarify" ? "请求补充" : "小测复核";
+    return a.action;
+  }
+  if (Array.isArray(a.actions) && a.actions.length)
+    return "调度 → " + a.actions.map(actionName).join("、");
+  return "";
+}
 </script>
 <template>
   <div v-if="['lab', 'growth', 'files'].includes(page)" class="zm-wrap detail">
@@ -418,6 +432,7 @@ const actionName = (key) =>
               :class="{ warning: a.error || a.withdrawn }"
               >{{ state(a, j) }}</small
             >
+            <small v-if="decisionLabel(a)" class="decision-state">{{ decisionLabel(a) }}</small>
           </h3>
           <p>{{ a.reason || a.error }}</p>
           <p v-if="a.next" class="decision">
@@ -586,6 +601,7 @@ const actionName = (key) =>
           <div :class="['copy', { 'concept-copy': current.kind === 'CONCEPT' }]"
             v-html="renderSimpleMarkdown(current.content)"
           />
+          <blockquote v-if="current.quote" class="quote-source">原文依据：{{ current.quote }}</blockquote>
           <div v-if="sources.length" class="chips">
             原课出处<button v-for="i in sources" :class="{sel:i === selectedSource}" @click="show(i)">
               <Ico name="link" :size="15" />{{ position(i) }} · {{ i.title }}

@@ -1,6 +1,8 @@
 """Microsoft group chat over a session snapshot. Writes are committed together by Spring."""
 import json
+import os
 import re
+from time import monotonic
 from uuid import uuid4
 
 import model
@@ -48,6 +50,7 @@ class Team:
         self.event=next(k for k,v in self.items.items() if v["key"]==data["event"])
         self.request=self.items[self.event]
         self.answer=self.request["kind"]=="ANSWER"
+        self.deadline=monotonic()+float(os.getenv("STUDY_TURN_DEADLINE_SECONDS","420"))
         self.minutes=data.get("minutes")
         self.allow=data.get("allowTest",True) and not re.search(r"(?:不要|禁止|不用|别|无需|不再)(?:再)?(?:出|布置|安排|生成)(?:练习|新)?题",self.request["content"])
         self.single=data.get("role")
@@ -279,6 +282,8 @@ class Team:
             if ctx.get("concept_choices"):
                 prompt+="必须另填 concept 字符串，值为本题真正考察的知识点编号，取自 concept_choices。若指定 selected_concept 则必须考该点。"
             print("V3",stage,"attempt",attempt+1,flush=True)
+            if monotonic()>self.deadline:
+                raise TimeoutError("本轮协作超时，请缩小任务范围后重试")
             raw,cost=await self.complete(prompt,ctx)
             try:
                 obj=json.loads(raw)
@@ -294,8 +299,11 @@ class Team:
                 if attempt:
                     raise ValueError("模型交付未通过校验："+stage) from exc
                 ctx["retry"]=str(exc)[:150]
+        decision={k:obj[k] for k in ("action","verdict","actions") if k in obj}
+        if stage=="diagnostician":
+            decision["hinted"]=self.request.get("hinted")
         self.log.append(dict(role=role,stage=stage,reason=reason,usage=cost,
-                             outputs=[i["key"] for i in self.out[before:]],next=self.queue[:]))
+                             outputs=[i["key"] for i in self.out[before:]],next=self.queue[:],**decision))
         if not self.queue and self.status=="running":
             self.status="completed"
         return stage,dict(status="active",content=reason)

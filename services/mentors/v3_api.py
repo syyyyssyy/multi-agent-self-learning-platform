@@ -1,5 +1,4 @@
 """Private loopback transport. The Java application is the only persistence authority."""
-import asyncio
 import os
 import secrets
 
@@ -10,9 +9,6 @@ from v4 import Discussion
 from model import generation
 
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
-serial=asyncio.Lock()
-
-
 @app.get("/health")
 def health():
     return {"version":4}
@@ -53,14 +49,13 @@ async def discuss(payload:dict, x_workspace_token:str=Header(default="")):
         state["messages"] = [{k:c[k] for k in ("role","message","respond_to","id","withdrawn") if k in c}
                              for c in log if "message" in c]
     try:
-        async with serial:
-            if state["stop"]:
-                raise HTTPException(409,"已停止")
-            token = generation.set(payload.pop("generation", None))
-            try:
-                return await Discussion(payload,publish=publish).run()
-            finally:
-                generation.reset(token)
+        if state["stop"]:
+            raise HTTPException(409,"已停止")
+        token = generation.set(payload.pop("generation", None))
+        try:
+            return await Discussion(payload,publish=publish).run()
+        finally:
+            generation.reset(token)
     except HTTPException:
         raise
     except Exception as exc:
@@ -72,13 +67,12 @@ async def discuss(payload:dict, x_workspace_token:str=Header(default="")):
 @app.post("/v3/turn")
 async def turn(payload:dict, x_workspace_token:str=Header(default="")):
     authorize(x_workspace_token)
-    async with serial:
-        try:
-            return await Team(payload).run()
-        except (ValueError,KeyError,TypeError,StopIteration) as exc:
-            raise HTTPException(422,"无法交付，请检查材料、角色或模型输出") from exc
-        except Exception as exc:
-            raise HTTPException(502,"智能体执行失败") from exc
+    try:
+        return await Team(payload).run()
+    except (ValueError,KeyError,TypeError,StopIteration) as exc:
+        raise HTTPException(422,"无法交付，请检查材料、角色或模型输出") from exc
+    except Exception as exc:
+        raise HTTPException(502,"智能体执行失败") from exc
 
 
 def serve():

@@ -2,13 +2,13 @@
 import asyncio
 import json
 import os
-from threading import Lock
+from threading import BoundedSemaphore
 from contextvars import ContextVar
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
 ECNU_BASE = "https://chat.ecnu.edu.cn/open/api/v1"
-_serial = Lock()
+_limit = BoundedSemaphore(max(1, int(os.getenv("STUDY_MODEL_CONCURRENCY", "4"))))
 generation = ContextVar("generation", default=None)
 PROVIDERS = {
     "ecnu-plus": ECNU_BASE, "ecnu-max": ECNU_BASE,
@@ -71,7 +71,7 @@ def request(system, context):
     tls.load_default_certs()
     opener = build_opener(NoRedirect, HTTPSHandler(context=tls))
     try:
-        with _serial, opener.open(req, timeout=150) as response:
+        with _limit, opener.open(req, timeout=150) as response:
             data = json.load(response)
     except HTTPError as exc:
         hints = {401: "请检查密钥", 403: "请检查模型权限",

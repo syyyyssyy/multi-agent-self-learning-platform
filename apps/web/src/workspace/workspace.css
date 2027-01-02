@@ -1149,6 +1149,21 @@
   margin: 3px;
   color: #d2deff;
 }
+.lab .decision-state {
+  margin-left: 6px;
+  color: #9fb8ff;
+  font-weight: 400;
+}
+.quote-source {
+  margin: 12px 0 0;
+  padding: 8px 11px;
+  border-left: 3px solid #8aa4ff;
+  border-radius: 6px;
+  background: #f3f6ff;
+  color: #52657a;
+  font-size: 13px;
+  line-height: 1.7;
+}
 @media (max-width: 1150px) {
   .zm-side {
     width: 170px;

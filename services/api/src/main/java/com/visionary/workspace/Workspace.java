@@ -48,7 +48,13 @@ public final class Workspace {
     }
     public record Item(String key, Kind kind, Role role, String title, String content,
                        List<String> refs, String replaces, Location location, Integer minutes,
-                       boolean hinted, String runId) {}
+                       boolean hinted, String runId, String quote) {
+        public Item(String key, Kind kind, Role role, String title, String content,
+                    List<String> refs, String replaces, Location location, Integer minutes,
+                    boolean hinted, String runId) {
+            this(key, kind, role, title, content, refs, replaces, location, minutes, hinted, runId, null);
+        }
+    }
     public record Entry(Item item, Section section, Instant createdAt, String invalidatedBy) {}
     public record Submission(String key, String text, String exercise, boolean hinted, String replaces, String clarification) {
         public Submission(String key,String text,String exercise,boolean hinted,String replaces) {

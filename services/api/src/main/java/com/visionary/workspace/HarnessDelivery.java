@@ -33,14 +33,15 @@ public class HarnessDelivery {
             refs.add(target);
         }
         String title=output.path("title").asText(output.path("focus").asText(""));
-        if (job.kind()==Kind.CONCEPT && output.hasNonNull("quote")) {
-            String quote=output.path("quote").asText();
+        String quote=job.kind()==Kind.CONCEPT && output.hasNonNull("quote")
+                ? output.path("quote").asText() : null;
+        if (quote!=null) {
             require(present(quote) && workspace.list(user,session,Section.MATERIALS,false).stream()
                     .anyMatch(e->refs.contains(e.item().key()) && e.item().content().contains(quote)), "引句与原文不符");
         }
         if (!present(title)) title=job.kind().name();
         var item=new Item(job.key(),job.kind(),job.role(),title,output.get("content").asText(),
-                List.copyOf(refs),job.replaces(),null,job.minutes(),false,job.runId());
+                List.copyOf(refs),job.replaces(),null,job.minutes(),false,job.runId(),quote);
         return workspace.publish(user,session,item,output.path("rubric").asText(null));
     }
 }
