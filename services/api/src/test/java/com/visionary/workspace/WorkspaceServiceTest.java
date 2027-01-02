@@ -231,19 +231,50 @@ class WorkspaceServiceTest {
         assertThatThrownBy(()->add("stale",Kind.REPORT,Role.PLANNER,"D")).isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test void reviewFrameBeforeTeaching() throws Exception {
+    @Test void speechImportUsesSimplifiedChineseWithoutReview() throws Exception {
         String data="""
             {"course_id":"c","source_id":"v","kind":"video","segments":[
-              {"segment_id":"f","text":"OCR","method":"ocr","start_s":2,"end_s":2,"review_status":"confirmed"}]}
+              {"segment_id":"s","text":"我們就把它稱為隨機試驗，Python 3","method":"asr","start_s":2,"end_s":4}]}
             """;
         mvc.perform(post(URL+"/materials").contentType("application/json").content(data))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].item.location.evidence.pending").value(true));
-        String key=service.list(10,1,null,false).get(0).item().key();
-        mvc.perform(post(URL+"/materials/"+key+"/review").contentType("application/json").content("{\"text\":\"corrected\"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.item.location.evidence.pending").value(false))
-                .andExpect(jsonPath("$.item.location.evidence.originalText").value("OCR"));
-        assertThat(service.list(10,1,null,false)).extracting(e->e.item().content()).containsExactly("corrected");
-        assertThatThrownBy(()->service.review(10,1,key,"again")).isInstanceOf(IllegalArgumentException.class);
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].item.location.evidence.pending").value(false))
+                .andExpect(jsonPath("$[0].item.content").value("我们就把它称为随机试验，Python 3"));
+    }
+
+    @Test void scopedGuideReceivesLegacySpeechInSimplifiedChineseAndOnlySelectedSources() throws Exception {
+        var evidence=new Evidence("lecture.mp4",null,null,.55,null,null,"隨機試驗",true,null);
+        var location=new Location("c","v","1","video","asr",null,0.0,5.0,evidence);
+        service.publish(10,1,new Item("legacy",Kind.SOURCE,Role.PLUGIN,"video","隨機試驗",
+                List.of(),null,location,null,false,null),null);
+        service.importMaterial(10,1,new MaterialImport("c","another","text",
+                List.of(new MaterialImport.Segment("1","text","别的资料",null,null,null))));
+        add("request",Kind.REQUEST,Role.STUDENT);
+        try (var mentor=new okhttp3.mockwebserver.MockWebServer()) {
+            mentor.start();
+            mentor.enqueue(new okhttp3.mockwebserver.MockResponse().setResponseCode(503));
+            var turn=turns("local-test",mentor.getPort());
+            var options=new WorkspaceTurns.Options("guide",null,false,null,null,false,List.of("legacy"));
+            assertThatThrownBy(()->turn.run(10,1,"request",options)).isInstanceOf(ResponseStatusException.class);
+            var request=mentor.takeRequest(5,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(request).isNotNull();
+            var items=json.readTree(request.getBody().readUtf8()).path("items");
+            assertThat(items).hasSize(2);
+            assertThat(items.get(0).path("content").asText()).isEqualTo("随机试验");
+            assertThat(items.get(0).path("location").has("evidence")).isFalse();
+        }
+    }
+
+    @Test void slideTextGetsFullPagePreview() throws Exception {
+        String image="images/"+"a".repeat(64)+".png";
+        String data="""
+            {"course_id":"c","source_id":"s","kind":"pptx","segments":[
+              {"segment_id":"s","text":"课件正文","method":"slide_text","page":2}],
+              "images":[{"scope":"page","page":2,"image_path":"%s"}]}
+            """.formatted(image);
+        mvc.perform(post(URL+"/materials").contentType("application/json").content(data))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].item.location.evidence.imagePath").value(image));
     }
 
     @Test void pluginAndFallback() throws Exception {

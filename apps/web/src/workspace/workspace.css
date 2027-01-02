@@ -1494,6 +1494,15 @@
 .zm .source-controls button,.zm .source-controls select { border:1px solid var(--line); border-radius:9px; background:#f7f9fe; }
 .zm .source-controls select { flex:1; padding:9px; font-size:14px; text-overflow:ellipsis; }
 .zm .source-controls button { width:36px; font-size:21px; }
+.original-view { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+.original-view .source-controls select { min-width:0; }
+.scope-heading { font-size:1.15rem; margin:0 0 1rem; }
+.scoped-point { padding:1rem 0; border-top:1px solid var(--line); }
+.scoped-point h3 { margin:0 0 .5rem; }
+.scope-note { color:#5b6b82; }
+.scope-text { margin-top:1.2rem; border-top:1px solid var(--line); padding-top:.8rem; }
+.scope-text summary { cursor:pointer; color:#304cc3; }
+.scope-text p,.page-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65; }
 .paired .reader h1 { font-size:clamp(20px,1.6vw,26px); }
 .paired .copy strong { color:#294ab7; }
 .paired .copy img { max-width:100%; }

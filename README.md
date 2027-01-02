@@ -5,7 +5,7 @@
 ## 先体验一轮
 
 1. 注册并登录，在首页添加资料。可以先粘贴一小段文字，再试图片、PDF、PPTX 或 MP4。
-2. 输入学习目标，例如“用 15 分钟理解核心概念，最后给我一道应用题”。对于语音转写、OCR 和视觉描述，在「原课」逐段核对，允许修改。至少有一段可用后，点击「用已确认资料开始学习」。
+2. 输入学习目标，例如“用 15 分钟理解核心概念，最后给我一道应用题”。点击「开始学习」后，进入「原课」查看左侧资料与右侧对应知识点。视频按 20 秒范围跟随播放进度，课件按页切换。停留在尚无知识点的一页或暂停的视频段落时，导师会提取该范围的知识点。
 3. 可在课程顶部点击「追加资料」，让同一门课同时包含视频、课件和其他资料。点击课程底部「咨询学伴」打开侧栏，可在「学伴对话」和「导师群聊」之间切换、点名导师或展开群聊。关闭侧栏后，当前课程内的输入草稿会保留。切换「知识点」「学习路径」「练习」，通过出处返回页码、图片或视频时间。
 4. 提交答案后查看学情。课程历史保留原始片段和修订版，后续导师请求只带可用版本。新上传资料产生的学习内容需要模型服务。示例课程仅供浏览。
 
@@ -96,8 +96,8 @@ PDF 默认提取文字层。达到 40 个非空白字符的页面跳过渲染和
 ## 材料接口与边界
 
 - 登录后调用 `POST /api/materials/parse`，以 multipart 字段 `file` 上传。单文件上限 100 MB，单实例同时解析一个任务，最长 9 分钟。原始 MP4 和提取图片保存在 `.runtime/materials/<用户编号>/`，需自行管理磁盘空间。取消导入不会自动回收已解析媒体。
-- `POST /api/learning-sessions/{session}/workspace/materials` 导入结构化片段。TXT、Markdown 和已有插件 JSON 可以直接导入。外部 JSON 的媒体文件不会自动迁移，缺少媒体时显示文字和定位。课件保留页码和可提取图片，不提供完整 Office 排版预览。
-- `POST /api/learning-sessions/{session}/workspace/materials/{key}/review` 接收 `{"text":"核对后的文字"}`。视频画面允许单个时间点，语音要求起止区间。对未核对片段，服务端会在导师调用前排除。
+- `POST /api/learning-sessions/{session}/workspace/materials` 导入结构化片段。TXT、Markdown 和已有插件 JSON 可以直接导入。外部 JSON 的媒体文件不会自动迁移，缺少媒体时显示文字和定位。课件保留页码和可提取图片。安装 LibreOffice 后，重新上传 PPT/PPTX 可生成整页预览。
+- `POST /api/learning-sessions/{session}/workspace/materials/{key}/review` 保留给旧记录做可选修订。视频画面允许单个时间点，语音要求起止区间，平台读取时将语音转写统一转换为简体。
 - 视频默认使用 Whisper base，首次可能下载模型。离线可将 `WHISPER_MODEL` 指向本机 faster-whisper 模型目录。旧版 PPT 需要 LibreOffice，可设置 `SOFFICE`。视觉语义描述为选装功能，按[解析说明](packages/materials/README.md)安装 semantic 依赖并设置 `MATERIAL_VISION_MODEL`。独立解析演示请换用空闲端口，避免占用导师端口。
 
 ## 验证

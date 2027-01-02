@@ -279,7 +279,7 @@ async function saveMaterial() {
       if (courseId && courseId !== source.course_id) throw Error("JSON 课程编号与当前课程不同");
       const { data } = await api.post(base(c) + "/materials", source, { silent: true });
       await refresh(c);
-      const item = data.find(e => e.item.location?.evidence?.pending) || data[0];
+      const item = data[0];
       await go("room", c, item.item);
       extra.value = { text: "", name: "" };
     }
@@ -322,11 +322,11 @@ async function start() {
     await refresh(c);
     const options = { text, minutes: d.minutes, role: d.role, allowTest: d.allowTest !== false };
     sessionStorage.removeItem("zmDraft");
+    c.allowTest = options.allowTest;
     draft.value = { goal: "", text: "", name: "", minutes: 15, role: "", allowTest: true };
-    if (c.items.some(i => i.location?.evidence?.pending)) c.initial = options;
-    await go("room", c);
+    await go("room", c, active(c).find(i => i.kind === "SOURCE"));
     busy.value = "";
-    if (!c.initial) await ask(c, options);
+    await ask(c, options);
   } catch (e) {
     failure(e);
   } finally {
@@ -356,8 +356,8 @@ async function runFixedExperiment(options) {
     return;
   }
   const sources = active(original).filter((i) => i.kind === "SOURCE");
-  if (!sources.some((i) => !i.location?.evidence?.pending)) {
-    error.value = "请先核对至少一条资料，再运行固定轮询对照";
+  if (!sources.length) {
+    error.value = "请先添加课程资料，再运行固定轮询对照";
     return;
   }
   error.value = "";
@@ -380,18 +380,13 @@ async function runFixedExperiment(options) {
     for (const items of groups.values()) {
       const loc = items[0].location || {};
       const evidence = loc.evidence || {};
-      const recognition = ["asr", "ocr", "visual"].includes(loc.method);
-      const restore = new Map();
       const segments = items.map((item) => {
         const l = item.location || {};
         const e = l.evidence || {};
-        const reviewed = recognition && e.pending === false;
-        const text = reviewed && e.originalText ? e.originalText : item.content;
-        if (reviewed) restore.set([l.sourceId, l.segmentId].join("\u0000"), item.content);
         return {
           segment_id: l.segmentId,
           ...(l.method ? { method: l.method } : {}),
-          text,
+          text: item.content,
           ...(l.page != null ? { page: l.page } : {}),
           ...(l.startSeconds != null ? { start_s: l.startSeconds } : {}),
           ...(l.endSeconds != null ? { end_s: l.endSeconds } : {}),
@@ -409,18 +404,7 @@ async function runFixedExperiment(options) {
         ...(evidence.filename ? { filename: evidence.filename } : {}),
         ...(evidence.contentSha256 ? { content_sha256: evidence.contentSha256 } : {}),
       };
-      const { data } = await api.post(base(copy) + "/materials", payload, { silent: true });
-      for (const entry of data) {
-        const l = entry.item?.location || {};
-        const identity = [l.sourceId, l.segmentId].join("\u0000");
-        if (restore.has(identity) && l.evidence?.pending) {
-          await api.post(
-            base(copy) + "/materials/" + entry.item.key + "/review",
-            { text: restore.get(identity) },
-            { silent: true },
-          );
-        }
-      }
+      await api.post(base(copy) + "/materials", payload, { silent: true });
     }
     await refresh(copy);
     await go("room", copy);
@@ -476,7 +460,7 @@ async function ask(c, options, key = crypto.randomUUID()) {
     await api.post(
       base(c) + "/turns/" + key,
       { role: baseline ? null : role || null, minutes: minutes || null, allowTest: allowTest !== false, provider: models.value.provider,
-        ...(baseline ? { baseline: true } : {}),
+        ...(baseline ? { baseline: true } : { sourceKeys: options.sourceKeys }),
         ...(models.value.provider === "default" ? {} : { apiKey: models.value.apiKey }) },
       { silent: true, timeout: 610000 },
     );

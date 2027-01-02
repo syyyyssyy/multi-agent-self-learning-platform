@@ -83,6 +83,10 @@ public class MediaController {
                 require(hash.matches("[0-9a-f]{64}"),"缺少材料摘要");
                 if(ext.equals("mp4")) Files.move(input,dir.resolve(hash+".mp4"),StandardCopyOption.REPLACE_EXISTING);
                 log.info("parse result segments={} issues={}",payload.path("segments").size(),payload.path("issues").size());
+                for (var segment:payload.path("segments")) {
+                    if (segment instanceof ObjectNode row && "asr".equals(row.path("method").asText()))
+                        row.put("text",MaterialImport.speechText("asr",row.path("text").asText()));
+                }
                 return payload.put("filename",name);
             } finally {
                 Files.deleteIfExists(input);

@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 from uuid import uuid4
 
-from . import GLMFlashAnalyzer, MultimodalParser, SmolVLMAnalyzer, prepare_course_evidence
+from . import GLMFlashAnalyzer, MultimodalParser, SmolVLMAnalyzer
 
 
 def parse_upload(path: Path, assets: Path, config=None) -> dict:
@@ -25,16 +25,12 @@ def parse_upload(path: Path, assets: Path, config=None) -> dict:
         visual_analyzer=analyzer,
         pdf_fast=not config.get("fullPdf", False),
         fast_video=True,
+        render_slides=path.suffix.lower() in {'.ppt', '.pptx'},
         soffice=Path(os.environ["SOFFICE"]) if os.getenv("SOFFICE") else None,
     )
     source = parser.parse(course_id="workspace", source_id="file-" + uuid4().hex, path=path)
-    handoff = prepare_course_evidence([source])
-    # Preserve the native schema for the CLI. This adapter adds an explicit
-    # review marker even for transcribers with no word probabilities.
-    pending = {r["segment_id"] for r in handoff["pending_review"]}
     for segment in source["segments"]:
-        if segment["segment_id"] in pending:
-            segment["review_status"] = "needs_review"
+        segment.pop("review_status", None)
     return source
 
 
