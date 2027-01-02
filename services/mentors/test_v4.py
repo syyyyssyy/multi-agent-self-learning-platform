@@ -123,6 +123,20 @@ class DiscussionTests(IsolatedAsyncioTestCase):
                          ["diagnostician","tutor","planner","audit","report","assessor","reply"])
         self.assertEqual(out["status"],"waiting")
 
+    async def test_condition_change_forces_replan(self):
+        old_plan = dict(PLAN, kind="PLAN", key="old-plan", minutes=15, refs=["I2"])
+        request = dict(USER, key="change", content="只剩4分钟，不要出题，只做复习")
+        out = await self.simulate(
+            [SOURCE, CONCEPT, old_plan, request],
+            [dict(actions=[]), PLAN, OK, TUTOR, REPLY],
+            minutes=4,
+            allowTest=False,
+        )
+        self.assertEqual([c["stage"] for c in out["calls"]],
+                         ["route", "planner", "audit", "tutor", "reply"])
+        self.assertEqual(out["calls"][0]["actions"], ["planner", "tutor"])
+        self.assertTrue(any(i["kind"] == "PLAN" and i["minutes"] == 3 for i in out["outputs"]))
+
 
 class ModelScopeTests(IsolatedAsyncioTestCase):
     async def test_private_settings_removed_before_dispatch_and_reset_on_failure(self):

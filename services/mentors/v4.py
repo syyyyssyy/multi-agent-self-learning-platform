@@ -160,6 +160,19 @@ class Discussion(Team):
             return {"SOURCE":"原课","REQUEST":"同学","ANSWER":"本次回答"}.get(row.get("kind"),row.get("title","课程资料"))
         return re.sub(r"(?<![a-zA-Z0-9])(?:[IN]\d+|"+"|".join(NAMES)+r")(?![a-zA-Z0-9])",label,text)
 
+    def _needs_replan(self):
+        """Condition changes must invalidate a stale plan, not just answer briefly."""
+        plans = self.ids("PLAN")
+        if not plans:
+            return False
+        plan = self.items[plans[-1]]
+        if self.minutes is not None and plan.get("minutes") and self.minutes < plan["minutes"]:
+            return True
+        return bool(re.search(
+            r"只剩|改成|改为|调整|重新安排|不要出题|不要练习|不要安排.{0,6}(?:题|计划)|只复习|只回顾|只做复习|取消.{0,6}(?:题|计划)",
+            self.request["content"],
+        ))
+
     def apply(self, stage, role, obj):
         check(isinstance(obj, dict), "需要一个对象")
         if stage == "clarity":
@@ -169,7 +182,12 @@ class Discussion(Team):
             check(isinstance(actions,list) and all(isinstance(a,str) for a in actions),"actions 格式不正确")
             if not self.allow:
                 actions = [a for a in actions if a!="assessor"]
-                obj["actions"] = actions
+            if not self.single and self._needs_replan():
+                # Keep the model's useful choices, but force the condition change through planning.
+                actions = ["planner"] + [a for a in actions if a != "planner"]
+                if "tutor" not in actions:
+                    actions.append("tutor")
+            obj["actions"] = actions
         if stage == "assessor":
             check(self.allow,"本轮禁止出题")
         if stage=="planner":
