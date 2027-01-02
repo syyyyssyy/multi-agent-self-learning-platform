@@ -57,15 +57,16 @@ const hour = new Date().getHours(),
           : hour < 18
             ? "下午好"
             : "晚上好";
-const draft = ref(
-  JSON.parse(sessionStorage.getItem("zmDraft") || "null") || {
-    goal: "",
-    text: "",
-    name: "",
-    minutes: 15,
-    role: "",
-  },
-);
+const savedDraft = JSON.parse(sessionStorage.getItem("zmDraft") || "null");
+const draft = ref({
+  goal: "",
+  text: "",
+  name: "",
+  minutes: 15,
+  role: "",
+  ...(savedDraft || {}),
+  allowTest: savedDraft?.allowTest !== false,
+});
 const progressKey = computed(
   () => "zmDone:" + (auth.currentUserId || "visitor"),
 );
@@ -150,6 +151,7 @@ function useSample(c, role = "", minutes, prompt) {
     name: c.topic,
     minutes: minutes || c.items.find((i) => i.kind === "PLAN")?.minutes || 15,
     role: role === "diagnostician" ? "" : role,
+    allowTest: true,
   };
   go();
 }
@@ -315,9 +317,9 @@ async function start() {
     const c = personal.value[0];
     await api.post(base(c) + "/materials", source, { silent: true });
     await refresh(c);
-    const options = { text, minutes: d.minutes, role: d.role };
+    const options = { text, minutes: d.minutes, role: d.role, allowTest: d.allowTest !== false };
     sessionStorage.removeItem("zmDraft");
-    draft.value = { goal: "", text: "", name: "", minutes: 15, role: "" };
+    draft.value = { goal: "", text: "", name: "", minutes: 15, role: "", allowTest: true };
     if (c.items.some(i => i.location?.evidence?.pending)) c.initial = options;
     await go("room", c);
     busy.value = "";
@@ -626,6 +628,9 @@ async function ask(c, options, key = crypto.randomUUID()) {
                     {{ n }} 分钟
                   </option>
                 </select></label
+              >
+              <label class="allow-test"
+                ><input type="checkbox" v-model="draft.allowTest" />允许出题</label
               >
               <button v-if="draft.role" type="button" @click="draft.role = ''">
                 @{{ mentors[draft.role][0] }} ×

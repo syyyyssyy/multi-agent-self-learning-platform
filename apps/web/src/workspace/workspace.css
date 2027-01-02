@@ -296,6 +296,17 @@
 .zm .bar label {
   gap: 4px;
 }
+.zm .allow-test {
+  gap: 6px;
+  white-space: nowrap;
+  color: #415273;
+  font-size: 13px;
+}
+.zm .allow-test input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--blue);
+}
 .zm .bar > .primary,
 .zm .bar > span {
   margin-left: auto;

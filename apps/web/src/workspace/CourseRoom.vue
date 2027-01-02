@@ -51,7 +51,8 @@ const chosen = ref(null),
   clarifyReply = ref({}),
   answers = ref({}),
   hints = ref({}),
-  minutes = ref(null);
+  minutes = ref(null),
+  allowTest = ref(c.value.initial?.allowTest !== false);
 const current = computed(
   () =>
     chosen.value ||
@@ -225,6 +226,7 @@ async function send(exercise) {
       : role.value,
     minutes: minutes.value,
     hinted: !!exercise && !!hints.value[exercise],
+    allowTest: allowTest.value,
   });
   if (ok) {
     if (exercise) {
@@ -240,7 +242,7 @@ async function sendClarify() {
   const text = (clarifyReply.value[key] || "").trim();
   if (!text || props.busy || (select("SOURCE").length && !ready.value)) return;
   if (!pendingClarify.value) return;
-  const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value, clarification: pendingClarify.value.key });
+  const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value, allowTest: allowTest.value, clarification: pendingClarify.value.key });
   if (ok) delete clarifyReply.value[key];
 }
 watch(
@@ -726,6 +728,9 @@ const actionName = (key) =>
               剩 {{ n }} 分钟
             </option>
           </select></label
+        >
+        <label class="allow-test"
+          ><input type="checkbox" v-model="allowTest" />允许出题</label
         >
         <small v-if="c.sample" class="preview-tip"
           >{{
