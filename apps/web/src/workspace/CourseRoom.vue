@@ -3,6 +3,7 @@ import { ref, computed, watch, nextTick, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import { active, mentors, kinds, position, rounds, tasks } from "./courses";
 import { renderSimpleMarkdown } from "../utils/simpleMarkdown";
+import api from "../api";
 import SourceEvidence from "./SourceEvidence.vue";
 import { sourceAtTime } from "./videoTimeline.js";
 import GroupFeed from "./GroupFeed.vue";
@@ -53,7 +54,10 @@ const chosen = ref(null),
   answers = ref({}),
   hints = ref({}),
   minutes = ref(null),
-  allowTest = ref(c.value.initial?.allowTest !== false);
+  allowTest = ref(c.value.initial?.allowTest !== false),
+  answerParsing = ref({}),
+  answerNotes = ref({}),
+  answerErrors = ref({});
 const current = computed(
   () =>
     chosen.value ||
@@ -259,6 +263,43 @@ async function sendClarify() {
   if (!pendingClarify.value) return;
   const ok = await props.ask(c.value, { text, role: "", minutes: minutes.value, allowTest: allowTest.value, clarification: pendingClarify.value.key });
   if (ok) delete clarifyReply.value[key];
+}
+async function ocrAnswer(event, exercise) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  answerErrors.value[exercise] = "";
+  answerNotes.value[exercise] = "";
+  if (file.size > 100 * 1024 ** 2) {
+    answerErrors.value[exercise] = "图片请控制在 100 MB 以内";
+    event.target.value = "";
+    return;
+  }
+  answerParsing.value[exercise] = true;
+  try {
+    const body = new FormData();
+    body.append("file", file);
+    const { data } = await api.post("/materials/parse", body, {
+      timeout: 610000,
+      silent: true,
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    const text = (data.segments || [])
+      .map((segment) => segment.text?.trim())
+      .filter(Boolean)
+      .join("\n");
+    if (!text) throw Error("没有识别到文字；请直接输入答案，或换一张更清晰的图片");
+    const existing = (answers.value[exercise] || "").trim();
+    answers.value[exercise] = [existing, "【图片识别】\n" + text]
+      .filter(Boolean)
+      .join("\n\n");
+    answerNotes.value[exercise] = `已识别 ${file.name}，请核对后再提交`;
+  } catch (err) {
+    answerErrors.value[exercise] =
+      err.response?.data?.message || err.message || "答题图片识别失败";
+  } finally {
+    answerParsing.value[exercise] = false;
+    event.target.value = "";
+  }
 }
 watch(
   () => history.value.length,
@@ -626,13 +667,37 @@ function decisionLabel(a) {
               <textarea
                 v-model="answers[current.key]"
                 rows="5"
-                placeholder="写下你的答案和思路…"
+                placeholder="写下答案和思路；公式可用文字或 $...$ 表示…"
               /><label
                 ><input
                   type="checkbox"
                   v-model="hints[current.key]"
                 />使用过提示</label
-              ><button
+              >
+              <div class="answer-ocr">
+                <label
+                  class="outline"
+                  :class="{ disabled: !!busy || answerParsing[current.key] }"
+                >
+                  <Ico name="clip" :size="15" />{{
+                    answerParsing[current.key] ? "正在识别答案…" : "上传答案图片（OCR）"
+                  }}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    hidden
+                    :disabled="!!busy || !!answerParsing[current.key]"
+                    @change="ocrAnswer($event, current.key)"
+                  />
+                </label>
+                <small v-if="answerNotes[current.key]">{{ answerNotes[current.key] }}</small>
+                <small v-if="answerErrors[current.key]" class="error-text">{{ answerErrors[current.key] }}</small>
+              </div>
+              <p class="answer-hint">
+                OCR 只把图中的文字转成草稿；数学公式、上下标和图形结构可能识别不准，提交前请核对。画图题请同时用文字说明图的关键结构。
+              </p>
+              <button
                 :disabled="!!busy || !answers[current.key]?.trim()"
                 class="primary"
               >

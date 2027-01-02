@@ -1164,6 +1164,31 @@
   font-size: 13px;
   line-height: 1.7;
 }
+.answer-ocr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+  color: #415273;
+  font-size: 13px;
+}
+.answer-ocr label {
+  cursor: pointer;
+}
+.answer-ocr label.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.answer-ocr .error-text {
+  color: #b42318;
+}
+.answer-hint {
+  margin: 0 0 8px;
+  color: #606b87;
+  font-size: 12px;
+  line-height: 1.6;
+}
 @media (max-width: 1150px) {
   .zm-side {
     width: 170px;
